@@ -1,0 +1,12 @@
+// Скопіюйте у firestore.rules і впишіть email акаунтів, яким дозволено доступ до бази.
+// firestore.rules НЕ йде в git, бо містить особисті email.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Доступ лише для двох акаунтів сім'ї
+    match /families/main/{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email in ['parent1@example.com', 'parent2@example.com'];
+    }
+  }
+}

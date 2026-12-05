@@ -1,0 +1,11 @@
+node_modules
+dist
+.firebase
+*.log
+emulator-data
+
+# Особисті дані: не публікуються. Шаблони — файли *.example поруч
+.env.local
+.env.*.local
+firestore.rules
+.firebaserc

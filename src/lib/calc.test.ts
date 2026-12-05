@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+import { durStr, minutesOf, shiftAmount, totals, unpaid, weekStart } from './calc';
+import type { Expense, Shift } from './types';
+
+const H = 3600_000;
+const M = 60_000;
+const shift = (p: Partial<Shift>): Shift => ({
+  id: 's', start: 0, end: null, rate: 0, note: '', createdBy: '', paymentId: null, ...p,
+});
+const expense = (p: Partial<Expense>): Expense => ({
+  id: 'e', description: '', amount: 0, date: 0, createdBy: '', paymentId: null, ...p,
+});
+
+describe('minutesOf', () => {
+  it('рахує до хвилини', () => {
+    expect(minutesOf(shift({ start: 0, end: 2 * H + 17 * M }))).toBe(137);
+  });
+  it('незавершену зміну рахує до now', () => {
+    expect(minutesOf(shift({ start: 0, end: null }), 45 * M)).toBe(45);
+  });
+  it('не буває від’ємним', () => {
+    expect(minutesOf(shift({ start: 10 * M, end: 0 }))).toBe(0);
+  });
+});
+
+describe('shiftAmount', () => {
+  it('хвилини / 60 × ставка', () => {
+    expect(shiftAmount(shift({ start: 0, end: 90 * M, rate: 150 }), 999)).toBe(225);
+  });
+  it('без ставки в зміні бере поточну', () => {
+    expect(shiftAmount(shift({ start: 0, end: H, rate: 0 }), 120)).toBe(120);
+  });
+  it('округлює до копійок', () => {
+    expect(shiftAmount(shift({ start: 0, end: 7 * M, rate: 100 }), 0)).toBe(11.67);
+  });
+});
+
+describe('totals / unpaid', () => {
+  const shifts = [
+    shift({ id: 'a', start: 0, end: 3 * H, rate: 150 }),
+    shift({ id: 'b', start: 5 * H, end: 6 * H, rate: 150, paymentId: 'p1' }),
+    shift({ id: 'c', start: 8 * H, end: null, rate: 150 }),
+  ];
+  const expenses = [expense({ id: 'x', amount: 45.5 }), expense({ id: 'y', amount: 20, paymentId: 'p1' })];
+
+  it('до сплати — лише завершені неоплачені зміни й неоплачені витрати', () => {
+    const u = unpaid(shifts, expenses);
+    expect(u.shifts.map((s) => s.id)).toEqual(['a']);
+    expect(u.expenses.map((e) => e.id)).toEqual(['x']);
+    expect(totals(u.shifts, u.expenses, 0)).toEqual({ minutes: 180, workAmount: 450, expensesAmount: 45.5, total: 495.5 });
+  });
+});
+
+describe('weekStart (тиждень сб–пт)', () => {
+  it('п’ятниця належить тижню, що почався в суботу', () => {
+    const fri = new Date(2026, 11, 4, 18, 0).getTime(); // пт 04.12.2026
+    expect(new Date(weekStart(fri))).toEqual(new Date(2026, 10, 28)); // сб 28.11
+  });
+  it('субота починає новий тиждень', () => {
+    const sat = new Date(2026, 11, 5, 9, 0).getTime();
+    expect(new Date(weekStart(sat))).toEqual(new Date(2026, 11, 5));
+  });
+});
+
+describe('durStr', () => {
+  it('форматує', () => {
+    expect(durStr(45)).toBe('45 хв');
+    expect(durStr(185)).toBe('3 год 05 хв');
+  });
+});
