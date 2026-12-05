@@ -1,16 +1,20 @@
+import Snackbar from '@mui/material/Snackbar';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { STORE_ERROR_EVENT } from './store/types';
 
 const ToastContext = createContext<(msg: string) => void>(() => {});
 
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<{ id: number; msg: string }[]>([]);
+  // Черга повідомлень: показуємо по одному
+  const [queue, setQueue] = useState<{ id: number; msg: string }[]>([]);
+  const [open, setOpen] = useState(false);
+  const current = queue[0];
 
   const toast = useCallback((msg: string) => {
-    const id = Date.now() + Math.random();
-    setItems((xs) => [...xs, { id, msg }]);
-    setTimeout(() => setItems((xs) => xs.filter((x) => x.id !== id)), 3500);
+    setQueue((xs) => [...xs, { id: Date.now() + Math.random(), msg }]);
   }, []);
+
+  useEffect(() => { if (current) setOpen(true); }, [current]);
 
   // Помилки фонового запису в базу
   useEffect(() => {
@@ -22,9 +26,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={toast}>
       {children}
-      <div className="toasts">
-        {items.map((t) => <div key={t.id} className="toast">{t.msg}</div>)}
-      </div>
+      <Snackbar
+        key={current?.id}
+        open={open && !!current}
+        message={current?.msg}
+        autoHideDuration={3500}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+        onClose={(_, reason) => { if (reason !== 'clickaway') setOpen(false); }}
+        slotProps={{ transition: { onExited: () => setQueue((xs) => xs.slice(1)) } }}
+        sx={{ top: 'calc(env(safe-area-inset-top) + 12px) !important' }}
+      />
     </ToastContext.Provider>
   );
 }

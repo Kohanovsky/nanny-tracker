@@ -1,18 +1,31 @@
-import { useState } from 'react';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
+import { useState, type ReactNode } from 'react';
 import { useApp } from '../AppContext';
 import { durStr, fullDateStr, money, totals, unpaid } from '../lib/calc';
-import { ExpenseItem, ShiftItem } from './Items';
+import { ExpenseItem, ItemList, ShiftItem } from './Items';
 import { Modal } from './Modal';
+import { Row } from './ui';
 
 function Summary({ minutes, workAmount, expensesAmount, total, totalLabel }:
   { minutes: number; workAmount: number; expensesAmount: number; total: number; totalLabel: string }) {
   return (
     <>
-      <div className="row"><span>Години</span><span>{durStr(minutes)}</span></div>
-      <div className="row"><span>За роботу</span><span>{money(workAmount)}</span></div>
-      <div className="row"><span>Витрати</span><span>{money(expensesAmount)}</span></div>
-      <div className="row total"><span>{totalLabel}</span><span>{money(total)}</span></div>
+      <Row label="Години" value={durStr(minutes)} />
+      <Row label="За роботу" value={money(workAmount)} />
+      <Row label="Витрати" value={money(expensesAmount)} />
+      <Row total label={totalLabel} value={money(total)} />
     </>
+  );
+}
+
+/** Прокручуваний список записів усередині вікна */
+function Records({ children }: { children: ReactNode }) {
+  return (
+    <Box sx={{ maxHeight: '35vh', overflow: 'auto', mb: 1, px: 1, borderBottom: 1, borderColor: 'divider' }}>
+      <ItemList>{children}</ItemList>
+    </Box>
   );
 }
 
@@ -42,18 +55,24 @@ export function PayModal() {
   };
 
   return (
-    <Modal onClose={closeModal}>
-      <h2>Розрахунок</h2>
-      <div className="list">
+    <Modal
+      title="Розрахунок"
+      onClose={closeModal}
+      actions={<>
+        <Button color="inherit" onClick={closeModal}>Скасувати</Button>
+        <Button variant="contained" color="success" onClick={confirmPay}>Оплачено ✓</Button>
+      </>}
+    >
+      <Records>
         {snap.shifts.map((s) => <ShiftItem key={s.id} shift={s} />)}
         {snap.expenses.map((e) => <ExpenseItem key={e.id} expense={e} />)}
-      </div>
+      </Records>
       <Summary {...snap} totalLabel="Разом до сплати" />
-      {running && <p className="muted small">Поточна зміна ще триває і не входить у цей розрахунок.</p>}
-      <div className="modal-actions">
-        <button type="button" onClick={closeModal}>Скасувати</button>
-        <button type="button" className="primary" onClick={confirmPay}>Оплачено ✓</button>
-      </div>
+      {running && (
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+          Поточна зміна ще триває і не входить у цей розрахунок.
+        </Typography>
+      )}
     </Modal>
   );
 }
@@ -73,19 +92,23 @@ export function PaymentModal({ id }: { id: string }) {
   };
 
   return (
-    <Modal onClose={closeModal}>
-      <h2>Виплата {fullDateStr(p.date)}</h2>
-      <div className="list">
+    <Modal
+      title={`Виплата ${fullDateStr(p.date)}`}
+      onClose={closeModal}
+      actions={<>
+        <Button color="error" sx={{ mr: 'auto' }} onClick={unpay}>Скасувати виплату</Button>
+        <Button color="inherit" onClick={closeModal}>Закрити</Button>
+      </>}
+    >
+      <Records>
         {shifts.map((s) => <ShiftItem key={s.id} shift={s} />)}
         {expenses.map((e) => <ExpenseItem key={e.id} expense={e} />)}
-      </div>
+      </Records>
       <Summary minutes={p.minutes || 0} workAmount={p.workAmount || 0} expensesAmount={p.expensesAmount || 0}
         total={p.total || 0} totalLabel="Сплачено" />
-      {p.createdBy && <p className="muted small">Записав(ла): {p.createdBy}</p>}
-      <div className="modal-actions">
-        <button type="button" className="danger" onClick={unpay}>Скасувати виплату</button>
-        <button type="button" onClick={closeModal}>Закрити</button>
-      </div>
+      {p.createdBy && (
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>Записав(ла): {p.createdBy}</Typography>
+      )}
     </Modal>
   );
 }

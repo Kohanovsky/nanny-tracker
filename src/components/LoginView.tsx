@@ -1,5 +1,10 @@
+import Button from '@mui/material/Button';
+import Container from '@mui/material/Container';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import { useState, type FormEvent } from 'react';
 import type { Store } from '../store';
+import { Section } from './ui';
 
 export function LoginView({ store }: { store: Store }) {
   const [email, setEmail] = useState('');
@@ -21,15 +26,21 @@ export function LoginView({ store }: { store: Store }) {
   };
 
   return (
-    <div className="card login">
-      <h1>Няня ⏱</h1>
-      <p className="muted">Увійдіть, щоб бачити спільні дані</p>
-      <form onSubmit={submit}>
-        <input type="email" placeholder="Email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input type="password" placeholder="Пароль" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        <button className="primary wide" disabled={busy}>{busy ? 'Входимо…' : 'Увійти'}</button>
-        <p className="error">{error}</p>
-      </form>
-    </div>
+    <Container maxWidth="xs" sx={{ mt: '15vh', px: 1.5 }}>
+      <Section sx={{ textAlign: 'center' }}>
+        <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>Няня ⏱</Typography>
+        <Typography color="text.secondary" sx={{ mt: 1, mb: 1 }}>Увійдіть, щоб бачити спільні дані</Typography>
+        <form onSubmit={submit}>
+          <TextField label="Email" type="email" autoComplete="username" required
+            value={email} onChange={(e) => setEmail(e.target.value)} />
+          <TextField label="Пароль" type="password" autoComplete="current-password" required
+            value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Button type="submit" fullWidth size="large" variant="contained" sx={{ mt: 1.5 }} disabled={busy}>
+            {busy ? 'Входимо…' : 'Увійти'}
+          </Button>
+          <Typography color="error" sx={{ mt: 1, minHeight: '1.5em' }}>{error}</Typography>
+        </form>
+      </Section>
+    </Container>
   );
 }

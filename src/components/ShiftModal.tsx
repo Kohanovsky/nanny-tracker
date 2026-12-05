@@ -1,7 +1,13 @@
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import { useState, type FormEvent } from 'react';
 import { useApp } from '../AppContext';
 import { durStr, fromInputDT, minutesOf, money, shiftAmount, shiftRate, toInputDT } from '../lib/calc';
 import { Modal } from './Modal';
+
+const shrink = { inputLabel: { shrink: true } } as const;
 
 export function ShiftModal({ id }: { id?: string }) {
   const { store, data, rate, myName, run, toast, closeModal } = useApp();
@@ -32,7 +38,7 @@ export function ShiftModal({ id }: { id?: string }) {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (start == null || invalid) return;
+    if (paid || start == null || invalid) return;
     const running = data.shifts.find((x) => x.end == null);
     if (end == null && running && running.id !== s?.id) { toast('Вже є незавершена зміна'); return; }
     const v = { start, end, rate: r, note: form.note.trim() };
@@ -48,31 +54,32 @@ export function ShiftModal({ id }: { id?: string }) {
   };
 
   return (
-    <Modal onClose={closeModal}>
-      <h2>{s ? 'Зміна' : 'Нова зміна'}</h2>
-      {paid && <p className="note">Цю зміну вже оплачено. Щоб її змінити, скасуйте виплату у вкладці «Виплати».</p>}
-      <form onSubmit={submit}>
-        <fieldset disabled={paid}>
-          <label>Прийшла
-            <input type="datetime-local" required value={form.start} onChange={set('start')} />
-          </label>
-          <label>Пішла{isRunning && <span className="muted small"> (порожньо — ще тут)</span>}
-            <input type="datetime-local" required={!isRunning} value={form.end} onChange={set('end')} />
-          </label>
-          <label>Ставка, ₴/год
-            <input type="number" min="0" step="0.01" inputMode="decimal" required value={form.rate} onChange={set('rate')} />
-          </label>
-          <label>Нотатка
-            <input value={form.note} placeholder="необов'язково" onChange={set('note')} />
-          </label>
-        </fieldset>
-        <div className="preview">{preview}</div>
-        <div className="modal-actions">
-          {s && !paid && <button type="button" className="danger" onClick={remove}>Видалити</button>}
-          <button type="button" onClick={closeModal}>{paid ? 'Закрити' : 'Скасувати'}</button>
-          {!paid && <button type="submit" className="primary" disabled={invalid}>Зберегти</button>}
-        </div>
-      </form>
+    <Modal
+      title={s ? 'Зміна' : 'Нова зміна'}
+      onClose={closeModal}
+      onSubmit={submit}
+      actions={<>
+        {s && !paid && <Button color="error" sx={{ mr: 'auto' }} onClick={remove}>Видалити</Button>}
+        <Button color="inherit" onClick={closeModal}>{paid ? 'Закрити' : 'Скасувати'}</Button>
+        {!paid && <Button type="submit" variant="contained" disabled={invalid}>Зберегти</Button>}
+      </>}
+    >
+      {paid && (
+        <Alert severity="warning" sx={{ mb: 1 }}>
+          Цю зміну вже оплачено. Щоб її змінити, скасуйте виплату у вкладці «Виплати».
+        </Alert>
+      )}
+      <TextField label="Прийшла" type="datetime-local" required disabled={paid} slotProps={shrink}
+        value={form.start} onChange={set('start')} />
+      <TextField label="Пішла" type="datetime-local" required={!isRunning} disabled={paid} slotProps={shrink}
+        helperText={isRunning ? 'Порожньо — няня ще тут' : undefined}
+        value={form.end} onChange={set('end')} />
+      <TextField label="Ставка, ₴/год" type="number" required disabled={paid}
+        slotProps={{ htmlInput: { min: 0, step: 0.01, inputMode: 'decimal' } }}
+        value={form.rate} onChange={set('rate')} />
+      <TextField label="Нотатка" placeholder="необов'язково" disabled={paid}
+        value={form.note} onChange={set('note')} />
+      <Typography sx={{ fontWeight: 600, mt: 1.5, minHeight: '1.5em' }}>{preview}</Typography>
     </Modal>
   );
 }

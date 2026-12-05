@@ -1,6 +1,11 @@
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { useApp } from '../AppContext';
 import { round2 } from '../lib/calc';
+import { Section } from './ui';
 
 export function SettingsView() {
   const { store, user, data, myName, setMyName, run, toast } = useApp();
@@ -30,34 +35,33 @@ export function SettingsView() {
 
   return (
     <>
-      <section className="card form">
-        <label>Ставка за годину, ₴
-          <input type="number" min="0" step="0.01" inputMode="decimal" value={rate}
-            onChange={(e) => setRate(e.target.value)} onBlur={saveRate} />
-        </label>
-        <p className="muted small">Нова ставка діє для нових змін. Уже записані зміни зберігають свою ставку.</p>
-        <label>Ім'я няні
-          <input value={nanny} placeholder="Няня" onChange={(e) => setNanny(e.target.value)} onBlur={saveNanny} />
-        </label>
-        <label>Ваше ім'я (на цьому пристрої)
-          <input value={me} placeholder="Наприклад, Саша" onChange={(e) => setMe(e.target.value)} onBlur={saveMe} />
-        </label>
-        <p className="muted small">Підписує записи, щоб було видно, хто з вас їх додав.</p>
-      </section>
+      <Section>
+        <TextField label="Ставка за годину, ₴" type="number"
+          slotProps={{ htmlInput: { min: 0, step: 0.01, inputMode: 'decimal' } }}
+          helperText="Нова ставка діє для нових змін. Уже записані зміни зберігають свою ставку."
+          value={rate} onChange={(e) => setRate(e.target.value)} onBlur={saveRate} />
+        <TextField label="Ім'я няні" placeholder="Няня"
+          value={nanny} onChange={(e) => setNanny(e.target.value)} onBlur={saveNanny} />
+        <TextField label="Ваше ім'я (на цьому пристрої)" placeholder="Наприклад, Саша"
+          helperText="Підписує записи, щоб було видно, хто з вас їх додав."
+          value={me} onChange={(e) => setMe(e.target.value)} onBlur={saveMe} />
+      </Section>
 
-      <section className="card">
+      <Section>
         {store.mode === 'local' ? (
           <>
-            <p><span className="badge warn">демо-режим</span></p>
-            <p className="muted small">Дані зберігаються лише в цьому браузері.</p>
+            <Chip label="демо-режим" size="small" color="warning" />
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>Дані зберігаються лише в цьому браузері.</Typography>
           </>
         ) : (
           <>
-            <p className="muted small">Ви увійшли як {user.email}</p>
-            <button onClick={() => { if (confirm('Вийти з акаунта?')) run(store.signOut()); }}>Вийти</button>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>Ви увійшли як {user.email}</Typography>
+            <Button variant="outlined" color="inherit" onClick={() => { if (confirm('Вийти з акаунта?')) run(store.signOut()); }}>
+              Вийти
+            </Button>
           </>
         )}
-      </section>
+      </Section>
     </>
   );
 }

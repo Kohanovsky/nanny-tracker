@@ -1,4 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined';
+import PaymentsOutlined from '@mui/icons-material/PaymentsOutlined';
+import SettingsOutlined from '@mui/icons-material/SettingsOutlined';
+import TimerOutlined from '@mui/icons-material/TimerOutlined';
+import BottomNavigation from '@mui/material/BottomNavigation';
+import BottomNavigationAction from '@mui/material/BottomNavigationAction';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import CircularProgress from '@mui/material/CircularProgress';
+import Container from '@mui/material/Container';
+import Paper from '@mui/material/Paper';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { useCallback, useEffect, useMemo, useState, type ElementType, type ReactNode } from 'react';
 import { AppContext, type AppCtx, type ModalState, type Tab } from './AppContext';
 import { ExpenseModal } from './components/ExpenseModal';
 import { HistoryView } from './components/HistoryView';
@@ -13,12 +27,25 @@ import type { Data, User } from './lib/types';
 import { createStore, type Store } from './store';
 import { useToast } from './toast';
 
-const TABS: [Tab, string, string][] = [
-  ['home', '⏱', 'Головна'],
-  ['history', '📋', 'Історія'],
-  ['payments', '💸', 'Виплати'],
-  ['settings', '⚙️', 'Налаштування'],
+const TABS: [Tab, ElementType, string][] = [
+  ['home', TimerOutlined, 'Головна'],
+  ['history', ReceiptLongOutlined, 'Історія'],
+  ['payments', PaymentsOutlined, 'Виплати'],
+  ['settings', SettingsOutlined, 'Налаштування'],
 ];
+
+/** Екран по центру: завантаження або помилка */
+function Center({ children }: { children: ReactNode }) {
+  return (
+    <Stack spacing={2} sx={{ alignItems: 'center', justifyContent: 'center', minHeight: '60vh', px: 2, textAlign: 'center' }}>
+      {children}
+    </Stack>
+  );
+}
+
+function Loading({ text }: { text: string }) {
+  return <Center><CircularProgress /><Typography color="text.secondary">{text}</Typography></Center>;
+}
 
 const MY_NAME_KEY = 'myName';
 
@@ -43,15 +70,15 @@ export default function App() {
 
   if (loadError) {
     return (
-      <div className="card center">
-        <p>Не вдалося завантажити додаток. Перевірте інтернет.</p>
-        <button className="primary" onClick={() => location.reload()}>Спробувати ще</button>
-      </div>
+      <Center>
+        <Typography>Не вдалося завантажити додаток. Перевірте інтернет.</Typography>
+        <Button variant="contained" onClick={() => location.reload()}>Спробувати ще</Button>
+      </Center>
     );
   }
-  if (!store || user === undefined) return <div className="card center muted">Завантаження…</div>;
+  if (!store || user === undefined) return <Loading text="Завантаження…" />;
   if (!user) return <LoginView store={store} />;
-  if (!data) return <div className="card center muted">Завантаження даних…</div>;
+  if (!data) return <Loading text="Завантаження даних…" />;
 
   return <Shell store={store} user={user} data={data} />;
 }
@@ -79,24 +106,33 @@ function Shell({ store, user, data }: { store: Store; user: User; data: Data }) 
 
   return (
     <AppContext.Provider value={ctx}>
-      <header className="top">
-        <h1>{ctx.nannyName}</h1>
-        {store.mode === 'local' && <span className="badge warn">демо-режим</span>}
-        {store.mode === 'firebase' && isEmulator && <span className="badge warn">локальна база</span>}
-      </header>
-      <main>
-        {tab === 'home' && <HomeView />}
-        {tab === 'history' && <HistoryView />}
-        {tab === 'payments' && <PaymentsView />}
-        {tab === 'settings' && <SettingsView />}
-      </main>
-      <nav className="tabs">
-        {TABS.map(([k, icon, label]) => (
-          <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>
-            <span className="ico">{icon}</span>{label}
-          </button>
-        ))}
-      </nav>
+      <Container maxWidth="sm" sx={{
+        px: 1.5,
+        pt: 'calc(env(safe-area-inset-top) + 8px)',
+        pb: 'calc(env(safe-area-inset-bottom) + 88px)',
+      }}>
+        <Stack component="header" direction="row" spacing={1.25} sx={{ alignItems: 'center', px: 0.5, pt: 0.75, pb: 1.25 }}>
+          <Typography component="h1" variant="h5" sx={{ fontWeight: 700 }}>{ctx.nannyName}</Typography>
+          {store.mode === 'local' && <Chip label="демо-режим" size="small" color="warning" />}
+          {store.mode === 'firebase' && isEmulator && <Chip label="локальна база" size="small" color="warning" />}
+        </Stack>
+        <Stack component="main" spacing={1.5}>
+          {tab === 'home' && <HomeView />}
+          {tab === 'history' && <HistoryView />}
+          {tab === 'payments' && <PaymentsView />}
+          {tab === 'settings' && <SettingsView />}
+        </Stack>
+      </Container>
+
+      <Paper elevation={3} sx={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 'appBar', pb: 'env(safe-area-inset-bottom)' }}>
+        <Box component="nav">
+          <BottomNavigation showLabels value={tab} onChange={(_, v: Tab) => setTab(v)}>
+            {TABS.map(([k, Icon, label]) => (
+              <BottomNavigationAction key={k} value={k} label={label} icon={<Icon />} />
+            ))}
+          </BottomNavigation>
+        </Box>
+      </Paper>
 
       {modal?.kind === 'shift' && <ShiftModal id={modal.id} />}
       {modal?.kind === 'expense' && <ExpenseModal id={modal.id} />}

@@ -1,7 +1,7 @@
 # Няня — облік годин
 
 Вебдодаток (PWA) для обліку годин няні та розрахунку оплати.
-**React + TypeScript + Vite**, дані в **Firebase** (Auth + Firestore), хостинг — **Firebase Hosting**.
+**React + TypeScript + Vite + MUI**, дані в **Firebase** (Auth + Firestore), хостинг — **Firebase Hosting**.
 
 ## Як рахується
 - Час — до хвилини. Сума зміни = хвилини / 60 × ставка.
@@ -17,7 +17,8 @@ src/
   App.tsx               вхід, вкладки, модальні вікна
   AppContext.tsx        спільний стан (дані, ставка, дії)
   firebaseConfig.ts     підключення до Firebase-проєкту
-  toast.tsx             спливаючі повідомлення
+  theme.ts              тема MUI (кольори, світла/темна, вигляд компонентів)
+  toast.tsx             спливаючі повідомлення (MUI Snackbar)
   lib/
     types.ts            моделі даних (Shift, Expense, Payment, Settings)
     calc.ts             усі розрахунки й формати
@@ -27,7 +28,7 @@ src/
     types.ts            інтерфейс сховища
     firebase.ts         робота з Firestore
     local.ts            демо-режим (localStorage)
-  components/           екрани й вікна
+  components/           екрани й вікна (ui.tsx — спільні картки й рядки, Modal.tsx — вікно-шторка)
 public/                 іконки, manifest, service worker
 firestore.rules         хто має доступ до бази
 ```
