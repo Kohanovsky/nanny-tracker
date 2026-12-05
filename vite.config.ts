@@ -13,7 +13,7 @@ export default defineConfig(({ command, mode }) => {
     plugins: [react()],
     base: './',
     server: { port: 5173 },
-    // Firebase SDK сам по собі ~650 КБ; вантажиться окремим шматком
-    build: { chunkSizeWarningLimit: 700 },
+    // Firebase SDK ~650 КБ (окремий шматок), основний із MUI і календарем ~790 КБ (≈230 КБ gzip)
+    build: { chunkSizeWarningLimit: 850 },
   };
 });

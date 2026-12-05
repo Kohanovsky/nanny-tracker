@@ -18,7 +18,7 @@ import { useApp } from '../AppContext';
 import { useConfirm } from '../confirm';
 import {
   addDays, addMonths, dateStr, dayLabel, durStr, expenseAmount, isSameDay, minutesOf, money, monthName, monthTotals,
-  shiftAmount, shiftRate, sum, timeStr, timerStr, totals, unpaid, weekLabel, weekStart,
+  shiftAmount, shiftRate, sum, timeStr, timerStr, totals, unpaid, weekLabel, mondayStart,
 } from '../lib/calc';
 import { useNow } from '../lib/useNow';
 import { tint } from '../theme';
@@ -222,7 +222,7 @@ function QuickAction({ icon, color, label, hint, onClick }: {
 /** Тиждень у вигляді стовпчикової діаграми годин по днях */
 function WeekCard({ now }: { now: number }) {
   const { data, rate, workDays } = useApp();
-  const ws = weekStart(now);
+  const ws = mondayStart(now); // графік — календарний тиждень пн–нд
   const we = addDays(ws, 7);
   const shifts = data.shifts.filter((s) => s.start >= ws && s.start < we);
   const expenses = data.expenses.filter((e) => e.date >= ws && e.date < we);

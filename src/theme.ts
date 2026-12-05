@@ -1,4 +1,5 @@
 import { createTheme } from '@mui/material/styles';
+import type {} from '@mui/x-date-pickers/themeAugmentation';
 
 // Тема MUI. Світла/темна — автоматично за налаштуваннями системи.
 // Напівпрозорі відтінки пишемо через CSS-змінні: rgba(var(--mui-palette-primary-mainChannel) / 0.12)
@@ -67,5 +68,33 @@ export const theme = createTheme({
     MuiTextField: { defaultProps: { fullWidth: true, margin: 'dense' } },
     MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 14 } } },
     MuiAlert: { styleOverrides: { root: { borderRadius: 18 } } },
+    // ---------- Календар (MUI X Date Pickers) ----------
+    MuiPickerPopper: {
+      styleOverrides: {
+        paper: ({ theme }) => ({
+          borderRadius: 20, marginTop: 6, backgroundImage: 'none',
+          border: '1px solid', borderColor: theme.vars.palette.divider,
+          boxShadow: '0 16px 40px rgba(20, 16, 60, 0.16)',
+        }),
+      },
+    },
+    // Заголовок діалогу («5 грудня  11:30») — трохи менший, щоб влазив у вузький екран
+    MuiDateTimePickerToolbar: {
+      styleOverrides: { root: { '& .MuiPickersToolbarText-root': { fontSize: '2rem' }, '& .MuiDateTimePickerToolbar-separator': { fontSize: '2rem' } } },
+    },
+    MuiPickersLayout: { styleOverrides: { actionBar: { padding: '4px 12px 12px' } } },
+    MuiDayCalendar: { styleOverrides: { weekDayLabel: { fontWeight: 700, textTransform: 'capitalize' } } },
+    MuiPickerDay: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          fontSize: 14, fontWeight: 500,
+          '&[data-today]:not([data-selected]), &.MuiPickerDay-today:not(.Mui-selected)': { borderColor: theme.vars.palette.primary.main, color: theme.vars.palette.primary.main, fontWeight: 700 },
+          '&.Mui-selected': { fontWeight: 800 },
+        }),
+      },
+    },
+    MuiMultiSectionDigitalClockSection: {
+      styleOverrides: { item: { borderRadius: 10, margin: '2px 6px', width: 'auto', justifyContent: 'center', fontWeight: 600 } },
+    },
   },
 });

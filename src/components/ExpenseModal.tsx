@@ -7,6 +7,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { useApp, type ModalState } from '../AppContext';
 import { useConfirm } from '../confirm';
 import { expenseAmount, fromInputDate, money, round2, toInputDate } from '../lib/calc';
+import { DateInput } from './DateInputs';
 import { Modal } from './Modal';
 
 /** Швидкі кнопки витрат (використовуються й у вікні зміни) */
@@ -77,8 +78,8 @@ export function ExpenseModal({ id, date: defaultDate, back }: { id?: string; dat
       <TextField label="Сума, ₴" type="number" required disabled={paid} inputRef={amountRef}
         slotProps={{ htmlInput: { min: 0, step: 0.01, inputMode: 'decimal' } }}
         value={amount} onChange={(x) => setAmount(x.target.value)} />
-      <TextField label="Дата" type="date" required disabled={paid} slotProps={{ inputLabel: { shrink: true } }}
-        value={date} onChange={(x) => setDate(x.target.value)} />
+      <DateInput label="Дата" required disabled={paid}
+        value={date} onChange={setDate} />
     </Modal>
   );
 }

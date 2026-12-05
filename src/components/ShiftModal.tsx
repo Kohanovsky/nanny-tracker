@@ -18,9 +18,9 @@ import type { Shift } from '../lib/types';
 import { tint } from '../theme';
 import { QUICK_EXPENSES } from './ExpenseModal';
 import { ExpenseItem, ItemList } from './Items';
+import { DateTimeInput } from './DateInputs';
 import { Modal } from './Modal';
 
-const shrink = { inputLabel: { shrink: true } } as const;
 
 /** Невеликий запас для «майбутнього» часу: годинники телефонів трохи розходяться */
 const FUTURE_SLACK = 5 * 60_000;
@@ -161,11 +161,11 @@ export function ShiftModal({ id }: { id?: string }) {
           Цю зміну вже оплачено. Щоб її змінити, скасуйте виплату у вкладці «Виплати».
         </Alert>
       )}
-      <TextField label="Прийшла" type="datetime-local" required disabled={paid} slotProps={shrink}
-        value={form.start} onChange={set('start')} />
-      <TextField label="Пішла" type="datetime-local" required={!isRunning} disabled={paid} slotProps={shrink}
+      <DateTimeInput label="Прийшла" required disabled={paid} maxMs={nowMs + FUTURE_SLACK}
+        value={form.start} onChange={(v) => setForm({ ...form, start: v })} />
+      <DateTimeInput label="Пішла" required={!isRunning} disabled={paid} clearable={isRunning} maxMs={nowMs + FUTURE_SLACK}
         helperText={isRunning ? 'Порожньо — няня ще тут' : undefined}
-        value={form.end} onChange={set('end')} />
+        value={form.end} onChange={(v) => setForm({ ...form, end: v })} />
       <TextField label="Ставка, ₴/год" type="number" required disabled={paid}
         slotProps={{ htmlInput: { min: 0, step: 0.01, inputMode: 'decimal' } }}
         value={form.rate} onChange={set('rate')} />

@@ -51,6 +51,13 @@ export function weekStart(ms: number) {
   d.setDate(d.getDate() - ((d.getDay() + 1) % 7));
   return d.getTime();
 }
+/** Понеділок календарного тижня (для графіка на головній) */
+export function mondayStart(ms: number) {
+  const d = new Date(ms);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d.getTime();
+}
 export const weekLabel = (ws: number) => `${dateStr(ws)} – ${dateStr(addDays(ws, 6))}`;
 
 // ---------- Гроші ----------

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addMonths, durStr, minutesOf, monthName, monthTotals, payText, shiftAmount, totals, unpaid, weekStart,
+  addMonths, durStr, minutesOf, monthName, monthTotals, payText, shiftAmount, totals, unpaid, weekStart, mondayStart,
 } from './calc';
 import type { Expense, Shift } from './types';
 
@@ -50,6 +50,14 @@ describe('totals / unpaid', () => {
     expect(u.shifts.map((s) => s.id)).toEqual(['a']);
     expect(u.expenses.map((e) => e.id)).toEqual(['x']);
     expect(totals(u.shifts, u.expenses, 0)).toEqual({ minutes: 180, workAmount: 450, expensesAmount: 45.5, total: 495.5 });
+  });
+});
+
+describe('mondayStart (графік пн–нд)', () => {
+  it('повертає понеділок для будь-якого дня тижня', () => {
+    expect(new Date(mondayStart(new Date(2026, 11, 5, 15).getTime()))).toEqual(new Date(2026, 10, 30)); // сб → пн 30.11
+    expect(new Date(mondayStart(new Date(2026, 11, 6, 23).getTime()))).toEqual(new Date(2026, 10, 30)); // нд → той самий пн
+    expect(new Date(mondayStart(new Date(2026, 11, 7, 0, 5).getTime()))).toEqual(new Date(2026, 11, 7)); // пн → сам
   });
 });
 
