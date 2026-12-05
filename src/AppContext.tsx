@@ -2,7 +2,13 @@ import { createContext, useContext } from 'react';
 import type { Data, User } from './lib/types';
 import type { Store } from './store';
 
-export type Tab = 'home' | 'history' | 'payments' | 'settings';
+/**
+ * Ставка за замовчуванням, поки її не задано в налаштуваннях.
+ * Задається лише в dev-режимах (.env.demo, .env.emulator); у справжній базі — 0.
+ */
+export const DEFAULT_RATE = Number(import.meta.env.VITE_DEFAULT_RATE) || 0;
+
+export type Tab ='home' | 'history' | 'payments' | 'settings';
 
 export type ModalState =
   | { kind: 'shift'; id?: string }

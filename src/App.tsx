@@ -13,7 +13,7 @@ import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useCallback, useEffect, useMemo, useState, type ElementType, type ReactNode } from 'react';
-import { AppContext, type AppCtx, type ModalState, type Tab } from './AppContext';
+import { AppContext, DEFAULT_RATE, type AppCtx, type ModalState, type Tab } from './AppContext';
 import { ExpenseModal } from './components/ExpenseModal';
 import { HistoryView } from './components/HistoryView';
 import { HomeView } from './components/HomeView';
@@ -102,7 +102,7 @@ function Shell({ store, user, data }: { store: Store; user: User; data: Data }) 
 
   const ctx: AppCtx = useMemo(() => ({
     store, user, data,
-    rate: Number(data.settings.rate) || 0,
+    rate: Number(data.settings.rate) || DEFAULT_RATE,
     nannyName: data.settings.nannyName || 'Няня',
     myName, setMyName, toast, run,
     openModal: setModal, closeModal, setTab,
@@ -110,13 +110,13 @@ function Shell({ store, user, data }: { store: Store; user: User; data: Data }) 
 
   return (
     <AppContext.Provider value={ctx}>
-      <Container maxWidth="sm" sx={{
+      <Container maxWidth="sm" disableGutters sx={{
         px: 1.5,
         pt: 'calc(env(safe-area-inset-top) + 8px)',
         pb: 'calc(env(safe-area-inset-bottom) + 104px)',
       }}>
         <Stack component="header" direction="row" spacing={1.5} sx={{ alignItems: 'center', px: 0.5, pt: 1, pb: 2 }}>
-          <Box component="img" src="./icons/favicon.svg" alt="" sx={{ width: 44, height: 44, borderRadius: 3.5, flexShrink: 0 }} />
+          <Box component="img" src="./icons/favicon.svg" alt="" sx={{ width: 44, height: 44, borderRadius: '14px', flexShrink: 0 }} />
           <Box sx={{ minWidth: 0, flex: 1 }}>
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.2, '&::first-letter': { textTransform: 'uppercase' } }}>
               {TODAY.format(new Date())}
@@ -137,9 +137,9 @@ function Shell({ store, user, data }: { store: Store; user: User; data: Data }) 
       {/* Плаваюча нижня панель з напівпрозорим «склом» */}
       <Paper component="nav" elevation={0} sx={{
         position: 'fixed', zIndex: 'appBar',
-        left: 12, right: 12, mx: 'auto', maxWidth: 560,
+        left: 12, right: 12, mx: 'auto', maxWidth: 576, // як ширина вмісту Container sm (600 − 2×12)
         bottom: 'calc(env(safe-area-inset-bottom) + 12px)',
-        borderRadius: 6, overflow: 'hidden',
+        borderRadius: '24px', overflow: 'hidden',
         border: 1, borderColor: 'divider',
         bgcolor: 'rgba(var(--mui-palette-background-paperChannel) / 0.82)',
         backdropFilter: 'saturate(180%) blur(16px)',
@@ -149,7 +149,7 @@ function Shell({ store, user, data }: { store: Store; user: User; data: Data }) 
           height: 68, bgcolor: 'transparent',
           '& .MuiBottomNavigationAction-root': { minWidth: 0, px: 0.5, color: 'text.secondary', gap: 0.25 },
           '& .MuiBottomNavigationAction-label': { fontSize: 11, fontWeight: 600, '&.Mui-selected': { fontSize: 11 } },
-          '& .MuiSvgIcon-root': { width: 52, height: 30, py: 0.5, borderRadius: 99, transition: 'background-color .2s' },
+          '& .MuiSvgIcon-root': { width: 52, height: 30, py: 0.5, borderRadius: '99px', transition: 'background-color .2s' },
           '& .Mui-selected': { color: 'primary.main' },
           '& .Mui-selected .MuiSvgIcon-root': { bgcolor: tint('primary', 0.14) },
         }}>

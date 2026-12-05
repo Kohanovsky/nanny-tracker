@@ -20,7 +20,7 @@ export function ItemRow({ icon, title, meta, amount, paid, onClick }: {
   icon: ReactNode; title: ReactNode; meta?: ReactNode; amount: ReactNode; paid?: boolean; onClick: () => void;
 }) {
   return (
-    <ListItemButton onClick={onClick} sx={{ px: 1, py: 1, borderRadius: 4, gap: 1.5, alignItems: 'center' }}>
+    <ListItemButton onClick={onClick} sx={{ px: 1.25, py: 1, borderRadius: '16px', gap: 1.5, alignItems: 'center' }}>
       {icon}
       <ListItemText
         primary={title}

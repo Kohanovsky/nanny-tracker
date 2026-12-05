@@ -44,9 +44,9 @@ export function Row({ label, value, total }: { label: ReactNode; value: ReactNod
 /** Маленька плитка з підписом і значенням (для підсумків) */
 export function Stat({ label, value }: { label: ReactNode; value: ReactNode }) {
   return (
-    <Box sx={{ flex: 1, minWidth: 0, p: 1.25, borderRadius: 3.5, bgcolor: tint('primary', 0.07) }}>
+    <Box sx={{ flex: 1, minWidth: 0, px: 1.5, py: 1.25, borderRadius: '14px', bgcolor: tint('primary', 0.07) }}>
       <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block' }}>{label}</Typography>
-      <Typography sx={{ fontWeight: 700, fontSize: 15 }} noWrap>{value}</Typography>
+      <Typography sx={{ fontWeight: 700, fontSize: 15, lineHeight: 1.3 }}>{value}</Typography>
     </Box>
   );
 }
@@ -55,7 +55,7 @@ export function Stat({ label, value }: { label: ReactNode; value: ReactNode }) {
 export function IconBadge({ color, children }: { color: 'primary' | 'success' | 'warning'; children: ReactNode }) {
   return (
     <Box sx={{
-      width: 40, height: 40, flexShrink: 0, borderRadius: 3, display: 'grid', placeItems: 'center',
+      width: 40, height: 40, flexShrink: 0, borderRadius: '12px', display: 'grid', placeItems: 'center',
       bgcolor: tint(color, 0.14), color: `${color}.main`, '& svg': { fontSize: 22 },
     }}>
       {children}

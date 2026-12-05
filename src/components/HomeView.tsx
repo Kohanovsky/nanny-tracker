@@ -46,7 +46,7 @@ function Hero({ gradient, children }: { gradient: string; children: ReactNode })
 }
 
 const heroButton = {
-  mt: 2.5, py: 1.75, fontSize: 19, fontWeight: 800, borderRadius: 4.5, bgcolor: '#fff',
+  mt: 2.5, py: 1.75, fontSize: 19, fontWeight: 800, borderRadius: '18px', bgcolor: '#fff',
   boxShadow: '0 6px 16px rgba(0,0,0,.12)', '&:hover': { bgcolor: 'rgba(255,255,255,.92)' },
 } as const;
 
@@ -86,7 +86,7 @@ export function HomeView() {
           <Typography sx={{ fontSize: 60, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.1, mt: 1.5 }}>
             {timerStr(running.start, now)}
           </Typography>
-          <Box sx={{ display: 'inline-block', mt: 1, px: 1.5, py: 0.5, borderRadius: 99, bgcolor: 'rgba(255,255,255,.18)', fontWeight: 700 }}>
+          <Box sx={{ display: 'inline-block', mt: 1, px: 1.5, py: 0.5, borderRadius: '99px', bgcolor: 'rgba(255,255,255,.18)', fontWeight: 700 }}>
             {money(shiftAmount(running, rate, now))}
           </Box>
           <Button fullWidth variant="contained" startIcon={<StopRounded />} sx={{ ...heroButton, color: 'error.main' }} onClick={stop}>
@@ -172,17 +172,25 @@ function WeekCard({ now }: { now: number }) {
   const expenses = data.expenses.filter((e) => e.date >= ws && e.date < we);
   const total = sum(shifts, (s) => shiftAmount(s, rate, now)) + sum(expenses, expenseAmount);
 
-  const days = Array.from({ length: 7 }, (_, i) => {
+  const allDays = Array.from({ length: 7 }, (_, i) => {
     const day = addDays(ws, i);
     const next = addDays(ws, i + 1);
     return { day, mins: sum(shifts.filter((s) => s.start >= day && s.start < next), (s) => minutesOf(s, now)) };
   });
+  // Субота й неділя — вихідні няні: показуємо їх, лише якщо в цей день таки була зміна
+  const days = allDays.filter(({ day, mins }) => mins > 0 || ![0, 6].includes(new Date(day).getDay()));
   const max = Math.max(...days.map((d) => d.mins), 60);
   const hours = (m: number) => (m >= 60 ? `${Math.round(m / 6) / 10}` : `${m}хв`).replace('.', ',');
+  const empty = days.every((d) => !d.mins);
 
   return (
     <Section title="Цей тиждень" aside={weekLabel(ws)}>
-      <Stack direction="row" spacing={0.75} sx={{ alignItems: 'flex-end', height: 132, mt: 1 }}>
+      {empty && (
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+          Цього тижня змін ще не було
+        </Typography>
+      )}
+      <Stack direction="row" spacing={0.75} sx={{ alignItems: 'flex-end', height: empty ? 48 : 132, mt: 1 }}>
         {days.map(({ day, mins }) => {
           const today = isSameDay(day, now);
           return (
@@ -191,7 +199,7 @@ function WeekCard({ now }: { now: number }) {
                 {mins ? hours(mins) : '·'}
               </Typography>
               <Box sx={{
-                width: '100%', maxWidth: 34, borderRadius: 2,
+                width: '100%', maxWidth: 34, borderRadius: '8px',
                 height: mins ? `${Math.max(8, (mins / max) * 88)}px` : '6px',
                 bgcolor: mins ? (today ? 'primary.main' : tint('primary', 0.35)) : 'divider',
                 transition: 'height .3s',
@@ -206,7 +214,7 @@ function WeekCard({ now }: { now: number }) {
         })}
       </Stack>
       <Stack direction="row" sx={{ justifyContent: 'space-between', mt: 2, pt: 1.5, borderTop: 1, borderColor: 'divider' }}>
-        <Typography color="text.secondary">Разом {durStr(sum(days, (d) => d.mins))}</Typography>
+        <Typography color="text.secondary">Разом {durStr(sum(allDays, (d) => d.mins))}</Typography>
         <Typography sx={{ fontWeight: 800 }}>{money(total)}</Typography>
       </Stack>
     </Section>

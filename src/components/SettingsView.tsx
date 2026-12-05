@@ -3,20 +3,20 @@ import Chip from '@mui/material/Chip';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
-import { useApp } from '../AppContext';
+import { DEFAULT_RATE, useApp } from '../AppContext';
 import { round2 } from '../lib/calc';
 import { Section } from './ui';
 
 export function SettingsView() {
   const { store, user, data, myName, setMyName, run, toast } = useApp();
   // Поля локальні: зберігаємо, коли людина вийшла з поля (onBlur)
-  const [rate, setRate] = useState(String(data.settings.rate ?? ''));
+  const [rate, setRate] = useState(String(data.settings.rate ?? (DEFAULT_RATE || '')));
   const [nanny, setNanny] = useState(data.settings.nannyName ?? '');
   const [me, setMe] = useState(myName);
 
   const saveRate = () => {
     const v = round2(Number(rate) || 0);
-    if (v === (data.settings.rate ?? 0)) return;
+    if (v === (data.settings.rate ?? DEFAULT_RATE)) return;
     run(store.saveSettings({ rate: v }));
     toast('Збережено');
   };

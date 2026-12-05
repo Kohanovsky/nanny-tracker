@@ -18,7 +18,7 @@ export function Modal({ title, onClose, onSubmit, actions, children }: {
 }) {
   const body = (
     <>
-      <Box sx={{ display: { xs: 'block', sm: 'none' }, width: 40, height: 5, borderRadius: 9, bgcolor: 'divider', mx: 'auto', mt: 1.25 }} />
+      <Box sx={{ display: { xs: 'block', sm: 'none' }, width: 40, height: 5, borderRadius: '9px', bgcolor: 'divider', mx: 'auto', mt: 1.25 }} />
       <DialogTitle sx={{ fontWeight: 800, letterSpacing: '-0.01em', pt: { xs: 1.5, sm: 2.5 } }}>{title}</DialogTitle>
       <DialogContent>{children}</DialogContent>
       <DialogActions sx={{ px: 3, pb: 2, gap: 1 }}>{actions}</DialogActions>
