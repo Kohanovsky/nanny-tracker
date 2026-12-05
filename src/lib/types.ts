@@ -38,6 +38,8 @@ export interface Payment {
 export interface Settings {
   rate?: number;
   nannyName?: string;
+  /** Робочі дні няні: номери днів тижня як у Date.getDay() (0 — нд, 6 — сб). Немає — пн–пт */
+  workDays?: number[];
 }
 
 export interface Data {

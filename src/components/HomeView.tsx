@@ -1,3 +1,4 @@
+import CloseRounded from '@mui/icons-material/CloseRounded';
 import CookieOutlined from '@mui/icons-material/CookieOutlined';
 import EditOutlined from '@mui/icons-material/EditOutlined';
 import MoreTimeOutlined from '@mui/icons-material/MoreTimeOutlined';
@@ -12,10 +13,11 @@ import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import { keyframes } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useApp } from '../AppContext';
+import { useConfirm } from '../confirm';
 import {
-  addDays, dateStr, dayLabel, durStr, expenseAmount, isSameDay, minutesOf, money,
+  addDays, addMonths, dateStr, dayLabel, durStr, expenseAmount, isSameDay, minutesOf, money, monthName, monthTotals,
   shiftAmount, shiftRate, sum, timeStr, timerStr, totals, unpaid, weekLabel, weekStart,
 } from '../lib/calc';
 import { useNow } from '../lib/useNow';
@@ -32,7 +34,8 @@ const pulse = keyframes`
 function Hero({ gradient, children }: { gradient: string; children: ReactNode }) {
   return (
     <Card sx={{
-      position: 'relative', overflow: 'hidden', color: '#fff', border: 0, p: 2.75, textAlign: 'center',
+      // clip, а не hidden: hidden-контейнер браузер може прокрутити до кнопки у фокусі, і верх картки «з'їжджає»
+      position: 'relative', overflow: 'clip', color: '#fff', border: 0, p: 2.75, textAlign: 'center',
       background: gradient, boxShadow: '0 14px 34px rgba(40, 30, 120, 0.22)',
       // декоративні «бульбашки»
       '&::before, &::after': { content: '""', position: 'absolute', borderRadius: '50%', bgcolor: 'rgba(255,255,255,.1)' },
@@ -50,30 +53,75 @@ const heroButton = {
   boxShadow: '0 6px 16px rgba(0,0,0,.12)', '&:hover': { bgcolor: 'rgba(255,255,255,.92)' },
 } as const;
 
+const heroLink = { color: 'rgba(255,255,255,.85)', fontWeight: 500 } as const;
+
+/** Через скільки годин зміни показувати попередження «можливо, забули зупинити» */
+const FORGOTTEN_AFTER_H = 12;
+
 export function HomeView() {
   const { store, data, rate, nannyName, myName, run, toast, openModal, setTab } = useApp();
-  const running = data.shifts.find((s) => s.end == null);
+  const confirm = useConfirm();
+  const runningAll = data.shifts.filter((s) => s.end == null).sort((a, b) => a.start - b.start);
+  const running = runningAll[0];
   // Поки няня з нами — оновлюємо щосекунди (таймер), інакше раз на хвилину
   const now = useNow(running ? 1000 : 60_000);
+  // Захист від подвійного натискання: друге натискання до оновлення даних не створить другу зміну
+  const busy = useRef(false);
+  useEffect(() => { busy.current = false; }, [running?.id]);
 
   const u = unpaid(data.shifts, data.expenses);
   const due = totals(u.shifts, u.expenses, rate, now);
 
   const start = () => {
-    if (running) return;
+    if (running || busy.current) return;
+    busy.current = true;
+    setTimeout(() => { busy.current = false; }, 3000);
     run(store.add('shifts', { start: Date.now(), end: null, rate, note: '', createdBy: myName, paymentId: null }));
   };
   const stop = () => {
-    if (!running) return;
-    const end = Date.now();
+    if (!running || busy.current) return;
+    busy.current = true;
+    setTimeout(() => { busy.current = false; }, 3000);
+    // Якщо час приходу виправили на майбутнє, кінець не може бути раніше за початок
+    const end = Math.max(Date.now(), running.start);
     const r = shiftRate(running, rate);
     run(store.update('shifts', running.id, { end, rate: r }));
     const done = { ...running, end, rate: r };
     toast(`Зміну завершено: ${durStr(minutesOf(done))}, ${money(shiftAmount(done, rate))}`);
   };
+  const cancel = async () => {
+    if (!running) return;
+    const ok = await confirm({
+      title: 'Скасувати зміну?',
+      text: `Зміну, розпочату о ${timeStr(running.start)}, буде видалено, ніби її й не було.`,
+      ok: 'Скасувати зміну',
+      danger: true,
+    });
+    if (!ok) return;
+    run(store.remove('shifts', running.id));
+    toast('Зміну скасовано');
+  };
+  // Зміна триває підозріло довго — схоже, забули натиснути «Няня пішла»
+  const forgotten = running && now - running.start > FORGOTTEN_AFTER_H * 3600_000;
 
   return (
     <>
+      {runningAll.length > 1 && (
+        <Alert severity="error">
+          Є {runningAll.length} незавершені зміни (мабуть, «Няня прийшла» натиснули з двох телефонів).
+          Відкрийте «Історію» та видаліть зайву.
+        </Alert>
+      )}
+      {forgotten && (
+        <Alert severity="warning" action={
+          <Button color="inherit" size="small" sx={{ whiteSpace: 'nowrap' }}
+            onClick={() => openModal({ kind: 'shift', id: running.id })}>
+            Вказати час
+          </Button>
+        }>
+          Зміна триває вже {Math.floor((now - running.start) / 3600_000)} год. Можливо, забули натиснути «Няня пішла»?
+        </Alert>
+      )}
       {running ? (
         <Hero gradient="linear-gradient(140deg, #12b76a 0%, #0e9384 100%)">
           <Stack direction="row" spacing={1} sx={{ justifyContent: 'center', alignItems: 'center', opacity: 0.95 }}>
@@ -92,15 +140,22 @@ export function HomeView() {
           <Button fullWidth variant="contained" startIcon={<StopRounded />} sx={{ ...heroButton, color: 'error.main' }} onClick={stop}>
             Няня пішла
           </Button>
-          <Button size="small" startIcon={<EditOutlined />} sx={{ mt: 1, color: 'rgba(255,255,255,.85)', fontWeight: 500 }}
-            onClick={() => openModal({ kind: 'shift', id: running.id })}>
-            змінити час приходу
-          </Button>
+          {/* Завжди видно, поки зміна триває: виправити час або скасувати випадково розпочату зміну */}
+          <Stack direction="row" spacing={1} sx={{ justifyContent: 'center', mt: 1 }}>
+            <Button size="small" startIcon={<EditOutlined />} sx={heroLink}
+              onClick={() => openModal({ kind: 'shift', id: running.id })}>
+              змінити час
+            </Button>
+            <Button size="small" startIcon={<CloseRounded />} sx={heroLink} onClick={cancel}>
+              скасувати зміну
+            </Button>
+          </Stack>
         </Hero>
       ) : (
         <Hero gradient="linear-gradient(140deg, #7b6cff 0%, #4a36d1 100%)">
           <Typography sx={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.01em' }}>Зараз няні немає</Typography>
-          <Typography sx={{ opacity: 0.8, mt: 0.5 }}>Натисніть, щойно {nannyName.toLowerCase()} прийде</Typography>
+          {/* Ім'я не переводимо в нижній регістр: «Оля» має лишатися «Оля» */}
+          <Typography sx={{ opacity: 0.8, mt: 0.5 }}>Натисніть, щойно {nannyName === 'Няня' ? 'няня' : nannyName} прийде</Typography>
           <Button fullWidth variant="contained" startIcon={<PlayArrowRounded />} sx={{ ...heroButton, color: 'success.main' }} onClick={start}>
             Няня прийшла
           </Button>
@@ -143,6 +198,7 @@ export function HomeView() {
       </Stack>
 
       <WeekCard now={now} />
+      <MonthCard now={now} />
     </>
   );
 }
@@ -165,7 +221,7 @@ function QuickAction({ icon, color, label, hint, onClick }: {
 
 /** Тиждень у вигляді стовпчикової діаграми годин по днях */
 function WeekCard({ now }: { now: number }) {
-  const { data, rate } = useApp();
+  const { data, rate, workDays } = useApp();
   const ws = weekStart(now);
   const we = addDays(ws, 7);
   const shifts = data.shifts.filter((s) => s.start >= ws && s.start < we);
@@ -177,10 +233,10 @@ function WeekCard({ now }: { now: number }) {
     const next = addDays(ws, i + 1);
     return { day, mins: sum(shifts.filter((s) => s.start >= day && s.start < next), (s) => minutesOf(s, now)) };
   });
-  // Субота й неділя — вихідні няні: показуємо їх, лише якщо в цей день таки була зміна
-  const days = allDays.filter(({ day, mins }) => mins > 0 || ![0, 6].includes(new Date(day).getDay()));
+  // Вихідні няні (за налаштуваннями) показуємо, лише якщо в цей день таки була зміна
+  const days = allDays.filter(({ day, mins }) => mins > 0 || workDays.includes(new Date(day).getDay()));
   const max = Math.max(...days.map((d) => d.mins), 60);
-  const hours = (m: number) => (m >= 60 ? `${Math.round(m / 6) / 10}` : `${m}хв`).replace('.', ',');
+  const hours = (m: number) => (m >= 60 ? `${Math.round(m / 6) / 10} г` : `${m} хв`).replace('.', ',');
   const empty = days.every((d) => !d.mins);
 
   return (
@@ -217,6 +273,32 @@ function WeekCard({ now }: { now: number }) {
         <Typography color="text.secondary">Разом {durStr(sum(allDays, (d) => d.mins))}</Typography>
         <Typography sx={{ fontWeight: 800 }}>{money(total)}</Typography>
       </Stack>
+    </Section>
+  );
+}
+
+/** Підсумки поточного місяця і, для довідки, минулого */
+function MonthCard({ now }: { now: number }) {
+  const { data, rate } = useApp();
+  const cur = monthTotals(data.shifts, data.expenses, now, rate, now);
+  const prevMs = addMonths(now, -1);
+  const prev = monthTotals(data.shifts, data.expenses, prevMs, rate, now);
+  // Відсоток «▲/▼» навмисно не показуємо: неповний поточний місяць проти повного минулого
+  // завжди виглядав би як різке падіння
+
+  return (
+    <Section title={monthName(now)} aside="цей місяць">
+      <Typography sx={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.2, mb: 1.5 }}>
+        {money(cur.total)}
+      </Typography>
+      <Stack direction="row" spacing={1}>
+        <Stat label="Години" value={durStr(cur.minutes)} />
+        <Stat label="За роботу" value={money(cur.workAmount)} />
+        <Stat label="Витрати" value={money(cur.expensesAmount)} />
+      </Stack>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+        Минулий місяць ({monthName(prevMs).toLowerCase()}): {money(prev.total)} · {durStr(prev.minutes)}
+      </Typography>
     </Section>
   );
 }

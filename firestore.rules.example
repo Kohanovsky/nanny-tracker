@@ -3,10 +3,91 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Доступ лише для двох акаунтів сім'ї
-    match /families/main/{document=**} {
-      allow read, write: if request.auth != null
+
+    // ---------- Хто має доступ ----------
+    // Лише два акаунти сім'ї
+    function isFamily() {
+      return request.auth != null
         && request.auth.token.email in ['parent1@example.com', 'parent2@example.com'];
+    }
+
+    // ---------- Перевірка даних ----------
+    // Старі записи могли зберегтися в іншому форматі, тому при оновленні перевіряємо
+    // лише ті поля, які зараз змінюються (наприклад, позначка «оплачено» не чіпає решту).
+    function changed(k) {
+      return request.method == 'create'
+        || k in request.resource.data.diff(resource.data).affectedKeys();
+    }
+    function numIn(d, k, lo, hi) {
+      return !changed(k) || !(k in d) || (d[k] is number && d[k] >= lo && d[k] <= hi);
+    }
+    function str(d, k, max) {
+      return !changed(k) || !(k in d) || (d[k] is string && d[k].size() <= max);
+    }
+    function idOrNull(d, k) {
+      return !changed(k) || !(k in d) || d[k] == null || (d[k] is string && d[k].size() <= 100);
+    }
+    // ~2100 рік у мілісекундах — захист від явно зіпсованих дат
+    function MAX_TIME() { return 4102444800000; }
+
+    function validShift(d) {
+      return (request.method != 'create' || d.start is number)
+        && numIn(d, 'start', 1, MAX_TIME())
+        // кінець: порожньо (зміна триває) або не раніше початку
+        && (!(changed('end') || changed('start')) || !('end' in d) || d.end == null
+            || (d.end is number && d.end >= d.start && d.end <= MAX_TIME()))
+        && numIn(d, 'rate', 0, 100000)
+        && str(d, 'note', 500)
+        && str(d, 'createdBy', 100)
+        && idOrNull(d, 'paymentId');
+    }
+
+    function validExpense(d) {
+      return (request.method != 'create' || (d.amount is number && d.date is number))
+        && numIn(d, 'amount', 0, 1000000)
+        && numIn(d, 'date', 1, MAX_TIME())
+        && str(d, 'description', 200)
+        && str(d, 'createdBy', 100)
+        && idOrNull(d, 'paymentId');
+    }
+
+    function validPayment(d) {
+      return numIn(d, 'date', 1, MAX_TIME())
+        && numIn(d, 'minutes', 0, 10000000)
+        && numIn(d, 'workAmount', 0, 100000000)
+        && numIn(d, 'expensesAmount', 0, 100000000)
+        && numIn(d, 'total', 0, 100000000)
+        && numIn(d, 'shiftCount', 0, 100000)
+        && numIn(d, 'expenseCount', 0, 100000)
+        && str(d, 'createdBy', 100);
+    }
+
+    function validSettings(d) {
+      return numIn(d, 'rate', 0, 100000)
+        && str(d, 'nannyName', 100)
+        && (!changed('workDays') || !('workDays' in d) || (d.workDays is list && d.workDays.size() <= 7));
+    }
+
+    // ---------- Колекції ----------
+    match /families/main/shifts/{id} {
+      allow read, delete: if isFamily();
+      allow create, update: if isFamily() && validShift(request.resource.data);
+    }
+    match /families/main/expenses/{id} {
+      allow read, delete: if isFamily();
+      allow create, update: if isFamily() && validExpense(request.resource.data);
+    }
+    match /families/main/payments/{id} {
+      allow read, delete: if isFamily();
+      allow create, update: if isFamily() && validPayment(request.resource.data);
+    }
+    match /families/main/settings/main {
+      allow read: if isFamily();
+      allow create, update: if isFamily() && validSettings(request.resource.data);
+    }
+    // Усе інше під families/main — лише читання (на випадок старих даних)
+    match /families/main/{document=**} {
+      allow read: if isFamily();
     }
   }
 }

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { durStr, minutesOf, shiftAmount, totals, unpaid, weekStart } from './calc';
+import {
+  addMonths, durStr, minutesOf, monthName, monthTotals, payText, shiftAmount, totals, unpaid, weekStart,
+} from './calc';
 import type { Expense, Shift } from './types';
 
 const H = 3600_000;
@@ -66,5 +68,32 @@ describe('durStr', () => {
   it('форматує', () => {
     expect(durStr(45)).toBe('45 хв');
     expect(durStr(185)).toBe('3 год 05 хв');
+  });
+});
+
+describe('місяці', () => {
+  it('monthTotals бере лише записи свого місяця', () => {
+    const dec = new Date(2026, 11, 10, 9).getTime();
+    const nov = new Date(2026, 10, 28, 9).getTime();
+    const shifts = [shift({ start: dec, end: dec + 2 * H, rate: 100 }), shift({ start: nov, end: nov + 5 * H, rate: 100 })];
+    const expenses = [expense({ date: dec, amount: 40 }), expense({ date: nov, amount: 999 })];
+    expect(monthTotals(shifts, expenses, dec, 0)).toEqual({ minutes: 120, workAmount: 200, expensesAmount: 40, total: 240 });
+  });
+  it('addMonths переходить через рік', () => {
+    expect(new Date(addMonths(new Date(2026, 11, 15).getTime(), 1)).getFullYear()).toBe(2027);
+    expect(monthName(new Date(2026, 11, 1).getTime())).toBe('Грудень');
+  });
+});
+
+describe('payText', () => {
+  it('містить зміни, витрати й суму до сплати', () => {
+    const d = new Date(2026, 11, 1, 9).getTime(); // вт, 01.12
+    const s = [shift({ start: d, end: d + 3 * H, rate: 250 })];
+    const e = [expense({ date: d, amount: 85, description: 'Печиво' })];
+    const text = payText(s, e, 0, totals(s, e, 0));
+    expect(text).toContain('Розрахунок за 01.12');
+    expect(text).toContain('вт, 01.12, 09:00–12:00 — 3 год 00 хв — 750,00 ₴');
+    expect(text).toContain('Печиво');
+    expect(text.split('\n').at(-1)).toMatch(/^До сплати: 835,00/);
   });
 });

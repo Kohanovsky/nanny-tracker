@@ -8,11 +8,14 @@ import type { Store } from './store';
  */
 export const DEFAULT_RATE = Number(import.meta.env.VITE_DEFAULT_RATE) || 0;
 
-export type Tab ='home' | 'history' | 'payments' | 'settings';
+/** Робочі дні за замовчуванням: пн–пт (номери як у Date.getDay()) */
+export const DEFAULT_WORK_DAYS = [1, 2, 3, 4, 5];
+
+export type Tab = 'home' | 'history' | 'payments' | 'settings';
 
 export type ModalState =
   | { kind: 'shift'; id?: string }
-  | { kind: 'expense'; id?: string }
+  | { kind: 'expense'; id?: string; date?: number; back?: ModalState }
   | { kind: 'pay' }
   | { kind: 'payment'; id: string }
   | null;
@@ -24,6 +27,8 @@ export interface AppCtx {
   /** Поточна ставка з налаштувань */
   rate: number;
   nannyName: string;
+  /** Робочі дні няні (як у Date.getDay()) */
+  workDays: number[];
   /** Ім'я, яким підписуються записи з цього пристрою */
   myName: string;
   setMyName(name: string): void;

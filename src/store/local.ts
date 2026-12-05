@@ -66,6 +66,7 @@ export function createLocalStore(): Store {
       return id;
     },
     async update(col, id, patch) {
+      if (!db[col][id]) throw new Error('Запис уже видалено');
       Object.assign(db[col][id], patch);
       save();
     },
@@ -78,6 +79,10 @@ export function createLocalStore(): Store {
       save();
     },
     async pay(payment, shiftIds, expenseIds) {
+      // Як і в Firestore, виплата атомарна: якщо якогось запису вже немає — нічого не змінюємо
+      if (shiftIds.some((s) => !db.shifts[s]) || expenseIds.some((e) => !db.expenses[e])) {
+        throw new Error('Частину записів уже змінили або видалили. Відкрийте розрахунок ще раз');
+      }
       const id = newId();
       db.payments[id] = { ...payment, id };
       shiftIds.forEach((s) => { db.shifts[s].paymentId = id; });

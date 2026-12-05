@@ -10,6 +10,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:rules": "node scripts/test-rules.mjs",
     "deploy": "npm test && npm run build && firebase deploy"
   },
   "dependencies": {

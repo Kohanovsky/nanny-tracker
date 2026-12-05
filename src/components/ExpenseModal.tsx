@@ -4,37 +4,47 @@ import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import { useRef, useState, type FormEvent } from 'react';
-import { useApp } from '../AppContext';
-import { fromInputDate, round2, toInputDate } from '../lib/calc';
+import { useApp, type ModalState } from '../AppContext';
+import { useConfirm } from '../confirm';
+import { expenseAmount, fromInputDate, money, round2, toInputDate } from '../lib/calc';
 import { Modal } from './Modal';
 
-const QUICK_EXPENSES = ['Печиво', 'Банан', 'Сік'];
+/** Швидкі кнопки витрат (використовуються й у вікні зміни) */
+export const QUICK_EXPENSES = ['Печиво', 'Банан', 'Сік'];
 
-export function ExpenseModal({ id }: { id?: string }) {
-  const { store, data, myName, run, closeModal } = useApp();
+/**
+ * date — дата нової витрати за замовчуванням;
+ * back — вікно, до якого повернутися після закриття (наприклад, зміна, з якої відкрили витрату)
+ */
+export function ExpenseModal({ id, date: defaultDate, back }: { id?: string; date?: number; back?: ModalState }) {
+  const { store, data, myName, run, closeModal: close, openModal } = useApp();
+  const confirm = useConfirm();
+  const closeModal = () => (back ? openModal(back) : close());
   const e = id ? data.expenses.find((x) => x.id === id) : undefined;
   const paid = !!e?.paymentId;
   const amountRef = useRef<HTMLInputElement>(null);
 
   const [description, setDescription] = useState(e?.description ?? '');
   const [amount, setAmount] = useState(e ? String(e.amount) : '');
-  const [date, setDate] = useState(toInputDate(e?.date ?? Date.now()));
+  const [date, setDate] = useState(toInputDate(e?.date ?? defaultDate ?? Date.now()));
 
   if (id && !e) return null;
+
+  const valid = description.trim() !== '' && Number(amount) > 0;
 
   const submit = (ev: FormEvent) => {
     ev.preventDefault();
     if (paid) return;
     const d = fromInputDate(date);
-    if (d == null) return;
+    if (d == null || !valid) return;
     const v = { description: description.trim(), amount: round2(Number(amount) || 0), date: d };
     if (e) run(store.update('expenses', e.id, v));
     else run(store.add('expenses', { ...v, createdBy: myName, paymentId: null }));
     closeModal();
   };
 
-  const remove = () => {
-    if (!e || !confirm('Видалити цю витрату?')) return;
+  const remove = async () => {
+    if (!e || !await confirm({ title: 'Видалити витрату?', text: `«${e.description}» на ${money(expenseAmount(e))}`, ok: 'Видалити', danger: true })) return;
     run(store.remove('expenses', e.id));
     closeModal();
   };
@@ -47,7 +57,7 @@ export function ExpenseModal({ id }: { id?: string }) {
       actions={<>
         {e && !paid && <Button color="error" sx={{ mr: 'auto' }} onClick={remove}>Видалити</Button>}
         <Button color="inherit" onClick={closeModal}>{paid ? 'Закрити' : 'Скасувати'}</Button>
-        {!paid && <Button type="submit" variant="contained">Зберегти</Button>}
+        {!paid && <Button type="submit" variant="contained" disabled={!valid}>Зберегти</Button>}
       </>}
     >
       {paid && (

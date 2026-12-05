@@ -84,3 +84,62 @@ export function unpaid(shifts: readonly Shift[], expenses: readonly Expense[]) {
     expenses: expenses.filter((e) => !e.paymentId).sort((a, b) => a.date - b.date),
   };
 }
+
+// ---------- Місяці ----------
+/** Перше число місяця, 00:00 */
+export function monthStart(ms: number) {
+  const d = new Date(ms);
+  return new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+}
+/** Зсув на n місяців (від першого числа) */
+export function addMonths(ms: number, n: number) {
+  const d = new Date(monthStart(ms));
+  d.setMonth(d.getMonth() + n);
+  return d.getTime();
+}
+const MONTH = new Intl.DateTimeFormat('uk-UA', { month: 'long' });
+/** «Грудень» */
+export const monthName = (ms: number) => {
+  const s = MONTH.format(ms);
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+
+/** Підсумки за місяць, у якому лежить ms */
+export function monthTotals(shifts: readonly Shift[], expenses: readonly Expense[], ms: number, fallbackRate: number, now = Date.now()) {
+  const from = monthStart(ms);
+  const to = addMonths(ms, 1);
+  return totals(
+    shifts.filter((s) => s.start >= from && s.start < to),
+    expenses.filter((e) => e.date >= from && e.date < to),
+    fallbackRate,
+    now,
+  );
+}
+
+// ---------- Текст розрахунку (щоб скопіювати й надіслати) ----------
+export function payText(shifts: readonly Shift[], expenses: readonly Expense[], fallbackRate: number, t: Totals) {
+  const dates = [...shifts.map((s) => s.start), ...expenses.map((e) => e.date)];
+  const lines: string[] = [];
+  if (dates.length) {
+    const from = Math.min(...dates);
+    const to = Math.max(...dates);
+    lines.push(isSameDay(from, to) ? `Розрахунок за ${dateStr(from)}` : `Розрахунок за ${dateStr(from)} – ${dateStr(to)}`);
+  } else {
+    lines.push('Розрахунок');
+  }
+  if (shifts.length) {
+    lines.push('', 'Зміни:');
+    for (const s of shifts) {
+      const end = s.end != null ? timeStr(s.end) : '…';
+      lines.push(`• ${dayLabel(s.start)}, ${timeStr(s.start)}–${end} — ${durStr(minutesOf(s))} — ${money(shiftAmount(s, fallbackRate))}`);
+    }
+    lines.push(`За роботу: ${durStr(t.minutes)} — ${money(t.workAmount)}`);
+  }
+  if (expenses.length) {
+    lines.push('', 'Витрати:');
+    for (const e of expenses) lines.push(`• ${dayLabel(e.date)}, ${e.description || 'витрата'} — ${money(expenseAmount(e))}`);
+    lines.push(`Разом витрати: ${money(t.expensesAmount)}`);
+  }
+  lines.push('', `До сплати: ${money(t.total)}`);
+  return lines.join('\n');
+}

@@ -5,7 +5,7 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import Stack from '@mui/material/Stack';
 import type { ReactNode } from 'react';
-import { useApp } from '../AppContext';
+import { useApp, type ModalState } from '../AppContext';
 import { dayLabel, durStr, expenseAmount, minutesOf, money, shiftAmount, timeStr } from '../lib/calc';
 import type { Expense, Shift } from '../lib/types';
 import { IconBadge, PaidChip } from './ui';
@@ -51,7 +51,7 @@ export function ShiftItem({ shift: s, now }: { shift: Shift; now?: number }) {
   );
 }
 
-export function ExpenseItem({ expense: e }: { expense: Expense }) {
+export function ExpenseItem({ expense: e, back }: { expense: Expense; back?: ModalState }) {
   const { openModal } = useApp();
   return (
     <ItemRow
@@ -60,7 +60,7 @@ export function ExpenseItem({ expense: e }: { expense: Expense }) {
       meta={`витрата${e.createdBy ? ` · ${e.createdBy}` : ''}`}
       amount={money(expenseAmount(e))}
       paid={!!e.paymentId}
-      onClick={() => openModal({ kind: 'expense', id: e.id })}
+      onClick={() => openModal({ kind: 'expense', id: e.id, back })}
     />
   );
 }

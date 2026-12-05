@@ -1,6 +1,6 @@
 // Service worker: додаток відкривається навіть без інтернету.
 // Стратегія: спершу мережа (щоб оновлення приходили одразу), без мережі — кеш.
-const CACHE = 'nanny-v4';
+const CACHE = 'nanny-v5';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/iphone-home-180.png', 'icons/favicon.svg'];
 
 self.addEventListener('install', (e) => {
@@ -25,6 +25,6 @@ self.addEventListener('fetch', (e) => {
         }
         return res;
       })
-      .catch(() => caches.match(e.request).then((r) => r || caches.match('index.html'))),
+      .catch(() => caches.match(e.request).then((r) => r || (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error()))),
   );
 });

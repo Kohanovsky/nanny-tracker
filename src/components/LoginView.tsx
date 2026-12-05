@@ -18,8 +18,13 @@ export function LoginView({ store }: { store: Store }) {
     setError('');
     try {
       await store.signIn(email.trim(), password);
-    } catch {
-      setError('Невірний email або пароль');
+    } catch (err) {
+      const code = (err as { code?: string }).code ?? '';
+      setError(
+        code === 'auth/network-request-failed' ? 'Немає інтернету. Перевірте з’єднання й спробуйте ще раз'
+        : code === 'auth/too-many-requests' ? 'Забагато спроб. Зачекайте кілька хвилин'
+        : 'Невірний email або пароль',
+      );
     } finally {
       setBusy(false);
     }

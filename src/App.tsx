@@ -13,7 +13,7 @@ import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useCallback, useEffect, useMemo, useState, type ElementType, type ReactNode } from 'react';
-import { AppContext, DEFAULT_RATE, type AppCtx, type ModalState, type Tab } from './AppContext';
+import { AppContext, DEFAULT_RATE, DEFAULT_WORK_DAYS, type AppCtx, type ModalState, type Tab } from './AppContext';
 import { ExpenseModal } from './components/ExpenseModal';
 import { HistoryView } from './components/HistoryView';
 import { HomeView } from './components/HomeView';
@@ -25,6 +25,7 @@ import { ShiftModal } from './components/ShiftModal';
 import { firebaseConfig, isEmulator } from './firebaseConfig';
 import type { Data, User } from './lib/types';
 import { createStore, type Store } from './store';
+import { useNow } from './lib/useNow';
 import { tint } from './theme';
 import { useToast } from './toast';
 
@@ -104,6 +105,7 @@ function Shell({ store, user, data }: { store: Store; user: User; data: Data }) 
     store, user, data,
     rate: Number(data.settings.rate) || DEFAULT_RATE,
     nannyName: data.settings.nannyName || 'Няня',
+    workDays: data.settings.workDays ?? DEFAULT_WORK_DAYS,
     myName, setMyName, toast, run,
     openModal: setModal, closeModal, setTab,
   }), [store, user, data, myName, setMyName, toast, run, closeModal, setTab]);
@@ -119,7 +121,7 @@ function Shell({ store, user, data }: { store: Store; user: User; data: Data }) 
           <Box component="img" src="./icons/favicon.svg" alt="" sx={{ width: 44, height: 44, borderRadius: '14px', flexShrink: 0 }} />
           <Box sx={{ minWidth: 0, flex: 1 }}>
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.2, '&::first-letter': { textTransform: 'uppercase' } }}>
-              {TODAY.format(new Date())}
+              <TodayLabel />
             </Typography>
             <Typography component="h1" variant="h5" noWrap>{ctx.nannyName}</Typography>
           </Box>
@@ -160,9 +162,15 @@ function Shell({ store, user, data }: { store: Store; user: User; data: Data }) 
       </Paper>
 
       {modal?.kind === 'shift' && <ShiftModal id={modal.id} />}
-      {modal?.kind === 'expense' && <ExpenseModal id={modal.id} />}
+      {modal?.kind === 'expense' && <ExpenseModal id={modal.id} date={modal.date} back={modal.back} />}
       {modal?.kind === 'pay' && <PayModal />}
       {modal?.kind === 'payment' && <PaymentModal id={modal.id} />}
     </AppContext.Provider>
   );
+}
+
+/** Сьогоднішня дата в шапці; оновлюється, якщо додаток відкритий після півночі */
+function TodayLabel() {
+  const now = useNow(60_000);
+  return <>{TODAY.format(now)}</>;
 }
