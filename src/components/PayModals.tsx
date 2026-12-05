@@ -23,7 +23,7 @@ function Summary({ minutes, workAmount, expensesAmount, total, totalLabel }:
 /** Прокручуваний список записів усередині вікна */
 function Records({ children }: { children: ReactNode }) {
   return (
-    <Box sx={{ maxHeight: '35vh', overflow: 'auto', mb: 1, px: 1, borderBottom: 1, borderColor: 'divider' }}>
+    <Box sx={{ maxHeight: '35vh', overflow: 'auto', mb: 1, px: 1, pb: 0.5, borderBottom: 1, borderColor: 'divider' }}>
       <ItemList>{children}</ItemList>
     </Box>
   );

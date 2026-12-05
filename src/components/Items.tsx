@@ -1,3 +1,5 @@
+import CookieOutlined from '@mui/icons-material/CookieOutlined';
+import ScheduleRounded from '@mui/icons-material/ScheduleRounded';
 import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
@@ -6,21 +8,27 @@ import type { ReactNode } from 'react';
 import { useApp } from '../AppContext';
 import { dayLabel, durStr, expenseAmount, minutesOf, money, shiftAmount, timeStr } from '../lib/calc';
 import type { Expense, Shift } from '../lib/types';
-import { PaidChip } from './ui';
+import { IconBadge, PaidChip } from './ui';
 
-/** Список записів: без відступів, роздільник між рядками, але не після останнього */
+/** Список записів без зовнішніх відступів */
 export function ItemList({ children }: { children: ReactNode }) {
-  return <List disablePadding sx={{ '& > :last-child': { borderBottom: 0 } }}>{children}</List>;
+  return <List disablePadding sx={{ mx: -1 }}>{children}</List>;
 }
 
-/** Рядок списку: зліва назва й деталі, справа сума (і позначка «оплачено») */
-export function ItemRow({ title, meta, amount, paid, onClick }: {
-  title: ReactNode; meta?: ReactNode; amount: ReactNode; paid?: boolean; onClick: () => void;
+/** Рядок списку: іконка, назва й деталі, справа сума (і позначка «оплачено») */
+export function ItemRow({ icon, title, meta, amount, paid, onClick }: {
+  icon: ReactNode; title: ReactNode; meta?: ReactNode; amount: ReactNode; paid?: boolean; onClick: () => void;
 }) {
   return (
-    <ListItemButton divider onClick={onClick} sx={{ px: 1, mx: -1, gap: 1.25, alignItems: 'flex-start' }}>
-      <ListItemText primary={title} secondary={meta} sx={{ my: 0.25 }} />
-      <Stack spacing={0.5} sx={{ alignItems: 'flex-end', whiteSpace: 'nowrap', fontWeight: 600, pt: 0.25 }}>
+    <ListItemButton onClick={onClick} sx={{ px: 1, py: 1, borderRadius: 4, gap: 1.5, alignItems: 'center' }}>
+      {icon}
+      <ListItemText
+        primary={title}
+        secondary={meta}
+        sx={{ my: 0, minWidth: 0 }}
+        slotProps={{ primary: { noWrap: true }, secondary: { noWrap: true } }}
+      />
+      <Stack spacing={0.5} sx={{ alignItems: 'flex-end', whiteSpace: 'nowrap', fontWeight: 700 }}>
         <span>{amount}</span>
         {paid && <PaidChip />}
       </Stack>
@@ -33,7 +41,8 @@ export function ShiftItem({ shift: s, now }: { shift: Shift; now?: number }) {
   const meta = [durStr(minutesOf(s, now)), s.createdBy, s.note].filter(Boolean).join(' · ');
   return (
     <ItemRow
-      title={<><b>{dayLabel(s.start)}</b> {timeStr(s.start)}–{s.end != null ? timeStr(s.end) : '…'}</>}
+      icon={<IconBadge color={s.end == null ? 'success' : 'primary'}><ScheduleRounded /></IconBadge>}
+      title={<><b>{dayLabel(s.start)}</b> · {timeStr(s.start)}–{s.end != null ? timeStr(s.end) : 'зараз'}</>}
       meta={meta}
       amount={money(shiftAmount(s, rate, now))}
       paid={!!s.paymentId}
@@ -46,7 +55,8 @@ export function ExpenseItem({ expense: e }: { expense: Expense }) {
   const { openModal } = useApp();
   return (
     <ItemRow
-      title={<><b>{dayLabel(e.date)}</b> 🍪 {e.description}</>}
+      icon={<IconBadge color="warning"><CookieOutlined /></IconBadge>}
+      title={<><b>{dayLabel(e.date)}</b> · {e.description}</>}
       meta={`витрата${e.createdBy ? ` · ${e.createdBy}` : ''}`}
       amount={money(expenseAmount(e))}
       paid={!!e.paymentId}

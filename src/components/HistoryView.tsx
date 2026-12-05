@@ -1,3 +1,4 @@
+import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined';
 import { useApp } from '../AppContext';
 import { durStr, expenseAmount, minutesOf, money, shiftAmount, sum, weekLabel, weekStart } from '../lib/calc';
 import type { Expense, Shift } from '../lib/types';
@@ -16,7 +17,7 @@ export function HistoryView() {
     ...data.expenses.map((expense) => ({ t: expense.date, expense })),
   ].sort((a, b) => b.t - a.t);
 
-  if (!entries.length) return <Placeholder>Записів ще немає</Placeholder>;
+  if (!entries.length) return <Placeholder icon={<ReceiptLongOutlined />}>Записів ще немає</Placeholder>;
 
   // Групуємо за тижнями сб–пт
   const weeks = new Map<number, Entry[]>();

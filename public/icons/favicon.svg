@@ -1,7 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#5b4bdb"/>
-  <circle cx="256" cy="268" r="150" fill="none" stroke="#fff" stroke-width="32"/>
-  <rect x="226" y="72" width="60" height="44" rx="12" fill="#fff"/>
-  <path d="M256 268 V178 M256 268 L320 300" stroke="#fff" stroke-width="30" stroke-linecap="round"/>
-  <circle cx="256" cy="268" r="20" fill="#fff"/>
+  <!-- Малюк-бос: власна ілюстрація для іконки додатку -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b7dff"/>
+      <stop offset="1" stop-color="#4a36d1"/>
+    </linearGradient>
+    <radialGradient id="skin" cx="0.42" cy="0.38" r="0.7">
+      <stop offset="0" stop-color="#ffe7d6"/>
+      <stop offset="1" stop-color="#f6c3a3"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="420" cy="92" r="120" fill="#fff" opacity=".08"/>
+
+  <!-- Піджак -->
+  <path d="M88 512 C96 430 160 388 256 388 C352 388 416 430 424 512 Z" fill="#0f4c5c"/>
+  <!-- Сорочка -->
+  <path d="M206 392 L256 470 L306 392 Z" fill="#fff"/>
+  <!-- Лацкани -->
+  <path d="M206 392 L232 512 L176 512 L150 420 Z" fill="#16687a"/>
+  <path d="M306 392 L280 512 L336 512 L362 420 Z" fill="#16687a"/>
+  <!-- Метелик -->
+  <path d="M256 412 L212 392 C202 388 196 394 196 404 L196 428 C196 438 202 444 212 440 L256 420 Z" fill="#ffc83d"/>
+  <path d="M256 412 L300 392 C310 388 316 394 316 404 L316 428 C316 438 310 444 300 440 L256 420 Z" fill="#ffc83d"/>
+  <rect x="244" y="402" width="24" height="28" rx="8" fill="#f2a900"/>
+
+  <!-- Вуха -->
+  <circle cx="122" cy="236" r="30" fill="#f6c3a3"/>
+  <circle cx="390" cy="236" r="30" fill="#f6c3a3"/>
+  <!-- Голова -->
+  <circle cx="256" cy="226" r="142" fill="url(#skin)"/>
+  <!-- Чубчик-кучерик -->
+  <path d="M248 88 C232 60 262 46 276 62 C286 74 272 90 260 84" fill="none" stroke="#b9805d" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- Брови (серйозний бос) -->
+  <path d="M182 186 L226 196" stroke="#7a4a2e" stroke-width="9" stroke-linecap="round"/>
+  <path d="M330 186 L286 196" stroke="#7a4a2e" stroke-width="9" stroke-linecap="round"/>
+  <!-- Очі -->
+  <ellipse cx="206" cy="226" rx="15" ry="18" fill="#26223a"/>
+  <ellipse cx="306" cy="226" rx="15" ry="18" fill="#26223a"/>
+  <circle cx="211" cy="220" r="5" fill="#fff"/>
+  <circle cx="311" cy="220" r="5" fill="#fff"/>
+  <!-- Щічки -->
+  <ellipse cx="168" cy="270" rx="24" ry="15" fill="#ff8f9a" opacity=".45"/>
+  <ellipse cx="344" cy="270" rx="24" ry="15" fill="#ff8f9a" opacity=".45"/>
+
+  <!-- Соска -->
+  <ellipse cx="256" cy="300" rx="46" ry="26" fill="#5ec8f2"/>
+  <circle cx="256" cy="300" r="13" fill="#2b9fd0"/>
+  <circle cx="256" cy="330" r="18" fill="none" stroke="#5ec8f2" stroke-width="8"/>
 </svg>

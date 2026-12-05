@@ -1,19 +1,54 @@
 import CookieOutlined from '@mui/icons-material/CookieOutlined';
+import EditOutlined from '@mui/icons-material/EditOutlined';
 import MoreTimeOutlined from '@mui/icons-material/MoreTimeOutlined';
+import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded';
+import StopRounded from '@mui/icons-material/StopRounded';
 import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import ButtonBase from '@mui/material/ButtonBase';
+import Card from '@mui/material/Card';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
+import { keyframes } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
+import type { ReactNode } from 'react';
 import { useApp } from '../AppContext';
 import {
   addDays, dateStr, dayLabel, durStr, expenseAmount, isSameDay, minutesOf, money,
   shiftAmount, shiftRate, sum, timeStr, timerStr, totals, unpaid, weekLabel, weekStart,
 } from '../lib/calc';
 import { useNow } from '../lib/useNow';
-import { Row, Section } from './ui';
+import { tint } from '../theme';
+import { IconBadge, Section, Stat } from './ui';
 
-const bigButton = { mt: 1.5, py: 2.5, fontSize: 21, fontWeight: 700, borderRadius: 4.5 } as const;
+const pulse = keyframes`
+  0% { box-shadow: 0 0 0 0 rgba(255,255,255,.7); }
+  70% { box-shadow: 0 0 0 10px rgba(255,255,255,0); }
+  100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+`;
+
+/** Велика кольорова картка-статус угорі екрана */
+function Hero({ gradient, children }: { gradient: string; children: ReactNode }) {
+  return (
+    <Card sx={{
+      position: 'relative', overflow: 'hidden', color: '#fff', border: 0, p: 2.75, textAlign: 'center',
+      background: gradient, boxShadow: '0 14px 34px rgba(40, 30, 120, 0.22)',
+      // декоративні «бульбашки»
+      '&::before, &::after': { content: '""', position: 'absolute', borderRadius: '50%', bgcolor: 'rgba(255,255,255,.1)' },
+      '&::before': { width: 220, height: 220, top: -90, right: -70 },
+      '&::after': { width: 140, height: 140, bottom: -70, left: -40 },
+      '& > *': { position: 'relative', zIndex: 1 },
+    }}>
+      {children}
+    </Card>
+  );
+}
+
+const heroButton = {
+  mt: 2.5, py: 1.75, fontSize: 19, fontWeight: 800, borderRadius: 4.5, bgcolor: '#fff',
+  boxShadow: '0 6px 16px rgba(0,0,0,.12)', '&:hover': { bgcolor: 'rgba(255,255,255,.92)' },
+} as const;
 
 export function HomeView() {
   const { store, data, rate, nannyName, myName, run, toast, openModal, setTab } = useApp();
@@ -40,29 +75,36 @@ export function HomeView() {
   return (
     <>
       {running ? (
-        <Section sx={{
-          textAlign: 'center',
-          background: 'linear-gradient(160deg, var(--mui-palette-background-paper), rgba(var(--mui-palette-success-mainChannel) / 0.18))',
-        }}>
-          <Typography sx={{ fontSize: 17, mb: 1.5 }}>
-            {nannyName} з нами з <b>{timeStr(running.start)}</b>
-            {!isSameDay(running.start, now) && ` (${dateStr(running.start)})`}
-          </Typography>
-          <Typography sx={{ fontSize: 48, fontWeight: 700, fontVariantNumeric: 'tabular-nums', letterSpacing: 1, lineHeight: 1.2 }}>
+        <Hero gradient="linear-gradient(140deg, #12b76a 0%, #0e9384 100%)">
+          <Stack direction="row" spacing={1} sx={{ justifyContent: 'center', alignItems: 'center', opacity: 0.95 }}>
+            <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: '#fff', animation: `${pulse} 1.8s infinite` }} />
+            <Typography sx={{ fontWeight: 600 }}>
+              {nannyName} з нами з {timeStr(running.start)}
+              {!isSameDay(running.start, now) && ` (${dateStr(running.start)})`}
+            </Typography>
+          </Stack>
+          <Typography sx={{ fontSize: 60, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.1, mt: 1.5 }}>
             {timerStr(running.start, now)}
           </Typography>
-          <Typography color="text.secondary">{money(shiftAmount(running, rate, now))}</Typography>
-          <Button fullWidth variant="contained" color="error" sx={bigButton} onClick={stop}>Няня пішла</Button>
-          <Button size="small" sx={{ mt: 1, color: 'text.secondary', textDecoration: 'underline', fontWeight: 400 }}
+          <Box sx={{ display: 'inline-block', mt: 1, px: 1.5, py: 0.5, borderRadius: 99, bgcolor: 'rgba(255,255,255,.18)', fontWeight: 700 }}>
+            {money(shiftAmount(running, rate, now))}
+          </Box>
+          <Button fullWidth variant="contained" startIcon={<StopRounded />} sx={{ ...heroButton, color: 'error.main' }} onClick={stop}>
+            Няня пішла
+          </Button>
+          <Button size="small" startIcon={<EditOutlined />} sx={{ mt: 1, color: 'rgba(255,255,255,.85)', fontWeight: 500 }}
             onClick={() => openModal({ kind: 'shift', id: running.id })}>
             змінити час приходу
           </Button>
-        </Section>
+        </Hero>
       ) : (
-        <Section sx={{ textAlign: 'center' }}>
-          <Typography sx={{ fontSize: 17 }}>Зараз няні немає</Typography>
-          <Button fullWidth variant="contained" color="success" sx={bigButton} onClick={start}>Няня прийшла</Button>
-        </Section>
+        <Hero gradient="linear-gradient(140deg, #7b6cff 0%, #4a36d1 100%)">
+          <Typography sx={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.01em' }}>Зараз няні немає</Typography>
+          <Typography sx={{ opacity: 0.8, mt: 0.5 }}>Натисніть, щойно {nannyName.toLowerCase()} прийде</Typography>
+          <Button fullWidth variant="contained" startIcon={<PlayArrowRounded />} sx={{ ...heroButton, color: 'success.main' }} onClick={start}>
+            Няня прийшла
+          </Button>
+        </Hero>
       )}
 
       {!rate && (
@@ -72,31 +114,32 @@ export function HomeView() {
         </Alert>
       )}
 
-      <Section title="До сплати">
-        <Row label={`Години · ${u.shifts.length} змін`} value={durStr(due.minutes)} />
-        <Row label="За роботу" value={money(due.workAmount)} />
-        <Row label={`Витрати · ${u.expenses.length}`} value={money(due.expensesAmount)} />
-        <Row total label="Разом" value={money(due.total)} />
+      <Section>
+        <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>До сплати</Typography>
+        <Typography sx={{ fontSize: 36, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.2, mb: 1.5 }}>
+          {money(due.total)}
+        </Typography>
+        <Stack direction="row" spacing={1}>
+          <Stat label={`Години · ${u.shifts.length}`} value={durStr(due.minutes)} />
+          <Stat label="За роботу" value={money(due.workAmount)} />
+          <Stat label={`Витрати · ${u.expenses.length}`} value={money(due.expensesAmount)} />
+        </Stack>
         {running && (
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1.25 }}>
             Поточна зміна ще триває — її буде враховано після завершення.
           </Typography>
         )}
-        <Button fullWidth size="large" variant="contained" sx={{ mt: 1.5 }}
+        <Button fullWidth size="large" variant="contained" sx={{ mt: 2 }}
           disabled={!u.shifts.length && !u.expenses.length} onClick={() => openModal({ kind: 'pay' })}>
           Розрахуватися
         </Button>
       </Section>
 
-      <Stack direction="row" spacing={1.25}>
-        <Button fullWidth size="large" variant="outlined" startIcon={<CookieOutlined />}
-          sx={{ bgcolor: 'background.paper' }} onClick={() => openModal({ kind: 'expense' })}>
-          Витрата
-        </Button>
-        <Button fullWidth size="large" variant="outlined" startIcon={<MoreTimeOutlined />}
-          sx={{ bgcolor: 'background.paper' }} onClick={() => openModal({ kind: 'shift' })}>
-          Зміна вручну
-        </Button>
+      <Stack direction="row" spacing={1.5}>
+        <QuickAction icon={<CookieOutlined />} color="warning" label="Витрата" hint="печиво, сік…"
+          onClick={() => openModal({ kind: 'expense' })} />
+        <QuickAction icon={<MoreTimeOutlined />} color="primary" label="Зміна" hint="вручну"
+          onClick={() => openModal({ kind: 'shift' })} />
       </Stack>
 
       <WeekCard now={now} />
@@ -104,6 +147,23 @@ export function HomeView() {
   );
 }
 
+function QuickAction({ icon, color, label, hint, onClick }: {
+  icon: ReactNode; color: 'primary' | 'warning'; label: string; hint: string; onClick: () => void;
+}) {
+  return (
+    <Card sx={{ flex: 1 }}>
+      <ButtonBase onClick={onClick} sx={{ width: '100%', p: 1.75, justifyContent: 'flex-start', gap: 1.5, textAlign: 'left' }}>
+        <IconBadge color={color}>{icon}</IconBadge>
+        <Box>
+          <Typography sx={{ fontWeight: 700, lineHeight: 1.2 }}>+ {label}</Typography>
+          <Typography variant="caption" color="text.secondary">{hint}</Typography>
+        </Box>
+      </ButtonBase>
+    </Card>
+  );
+}
+
+/** Тиждень у вигляді стовпчикової діаграми годин по днях */
 function WeekCard({ now }: { now: number }) {
   const { data, rate } = useApp();
   const ws = weekStart(now);
@@ -112,15 +172,43 @@ function WeekCard({ now }: { now: number }) {
   const expenses = data.expenses.filter((e) => e.date >= ws && e.date < we);
   const total = sum(shifts, (s) => shiftAmount(s, rate, now)) + sum(expenses, expenseAmount);
 
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const day = addDays(ws, i);
+    const next = addDays(ws, i + 1);
+    return { day, mins: sum(shifts.filter((s) => s.start >= day && s.start < next), (s) => minutesOf(s, now)) };
+  });
+  const max = Math.max(...days.map((d) => d.mins), 60);
+  const hours = (m: number) => (m >= 60 ? `${Math.round(m / 6) / 10}` : `${m}хв`).replace('.', ',');
+
   return (
     <Section title="Цей тиждень" aside={weekLabel(ws)}>
-      {Array.from({ length: 7 }, (_, i) => {
-        const day = addDays(ws, i);
-        const next = addDays(ws, i + 1);
-        const m = sum(shifts.filter((s) => s.start >= day && s.start < next), (s) => minutesOf(s, now));
-        return <Row key={day} label={dayLabel(day)} value={m ? durStr(m) : '—'} muted={!m} highlight={isSameDay(day, now)} />;
-      })}
-      <Row total label={durStr(sum(shifts, (s) => minutesOf(s, now)))} value={money(total)} />
+      <Stack direction="row" spacing={0.75} sx={{ alignItems: 'flex-end', height: 132, mt: 1 }}>
+        {days.map(({ day, mins }) => {
+          const today = isSameDay(day, now);
+          return (
+            <Stack key={day} spacing={0.5} sx={{ flex: 1, alignItems: 'center', height: '100%', justifyContent: 'flex-end' }}>
+              <Typography variant="caption" sx={{ fontWeight: 700, color: mins ? 'text.primary' : 'transparent', fontSize: 11 }}>
+                {mins ? hours(mins) : '·'}
+              </Typography>
+              <Box sx={{
+                width: '100%', maxWidth: 34, borderRadius: 2,
+                height: mins ? `${Math.max(8, (mins / max) * 88)}px` : '6px',
+                bgcolor: mins ? (today ? 'primary.main' : tint('primary', 0.35)) : 'divider',
+                transition: 'height .3s',
+              }} />
+              <Typography variant="caption" sx={{
+                fontSize: 11, fontWeight: today ? 800 : 500, color: today ? 'primary.main' : 'text.secondary',
+              }}>
+                {dayLabel(day).split(',')[0]}
+              </Typography>
+            </Stack>
+          );
+        })}
+      </Stack>
+      <Stack direction="row" sx={{ justifyContent: 'space-between', mt: 2, pt: 1.5, borderTop: 1, borderColor: 'divider' }}>
+        <Typography color="text.secondary">Разом {durStr(sum(days, (d) => d.mins))}</Typography>
+        <Typography sx={{ fontWeight: 800 }}>{money(total)}</Typography>
+      </Stack>
     </Section>
   );
 }

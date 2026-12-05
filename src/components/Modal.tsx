@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
@@ -17,7 +18,8 @@ export function Modal({ title, onClose, onSubmit, actions, children }: {
 }) {
   const body = (
     <>
-      <DialogTitle sx={{ fontWeight: 700 }}>{title}</DialogTitle>
+      <Box sx={{ display: { xs: 'block', sm: 'none' }, width: 40, height: 5, borderRadius: 9, bgcolor: 'divider', mx: 'auto', mt: 1.25 }} />
+      <DialogTitle sx={{ fontWeight: 800, letterSpacing: '-0.01em', pt: { xs: 1.5, sm: 2.5 } }}>{title}</DialogTitle>
       <DialogContent>{children}</DialogContent>
       <DialogActions sx={{ px: 3, pb: 2, gap: 1 }}>{actions}</DialogActions>
     </>
@@ -36,7 +38,8 @@ export function Modal({ title, onClose, onSubmit, actions, children }: {
           width: '100%',
           maxWidth: { xs: '100%', sm: 560 },
           maxHeight: '92vh',
-          borderRadius: { xs: '20px 20px 0 0', sm: '20px' },
+          borderRadius: { xs: '28px 28px 0 0', sm: '28px' },
+          backgroundImage: 'none',
           pb: 'env(safe-area-inset-bottom)',
         },
       }}

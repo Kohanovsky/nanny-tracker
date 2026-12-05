@@ -25,6 +25,7 @@ import { ShiftModal } from './components/ShiftModal';
 import { firebaseConfig, isEmulator } from './firebaseConfig';
 import type { Data, User } from './lib/types';
 import { createStore, type Store } from './store';
+import { tint } from './theme';
 import { useToast } from './toast';
 
 const TABS: [Tab, ElementType, string][] = [
@@ -48,6 +49,9 @@ function Loading({ text }: { text: string }) {
 }
 
 const MY_NAME_KEY = 'myName';
+
+/** «субота, 5 грудня» для шапки */
+const TODAY = new Intl.DateTimeFormat('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' });
 
 export default function App() {
   const toast = useToast();
@@ -109,12 +113,18 @@ function Shell({ store, user, data }: { store: Store; user: User; data: Data }) 
       <Container maxWidth="sm" sx={{
         px: 1.5,
         pt: 'calc(env(safe-area-inset-top) + 8px)',
-        pb: 'calc(env(safe-area-inset-bottom) + 88px)',
+        pb: 'calc(env(safe-area-inset-bottom) + 104px)',
       }}>
-        <Stack component="header" direction="row" spacing={1.25} sx={{ alignItems: 'center', px: 0.5, pt: 0.75, pb: 1.25 }}>
-          <Typography component="h1" variant="h5" sx={{ fontWeight: 700 }}>{ctx.nannyName}</Typography>
-          {store.mode === 'local' && <Chip label="демо-режим" size="small" color="warning" />}
-          {store.mode === 'firebase' && isEmulator && <Chip label="локальна база" size="small" color="warning" />}
+        <Stack component="header" direction="row" spacing={1.5} sx={{ alignItems: 'center', px: 0.5, pt: 1, pb: 2 }}>
+          <Box component="img" src="./icons/favicon.svg" alt="" sx={{ width: 44, height: 44, borderRadius: 3.5, flexShrink: 0 }} />
+          <Box sx={{ minWidth: 0, flex: 1 }}>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.2, '&::first-letter': { textTransform: 'uppercase' } }}>
+              {TODAY.format(new Date())}
+            </Typography>
+            <Typography component="h1" variant="h5" noWrap>{ctx.nannyName}</Typography>
+          </Box>
+          {store.mode === 'local' && <Chip label="демо" size="small" color="warning" variant="outlined" />}
+          {store.mode === 'firebase' && isEmulator && <Chip label="локальна база" size="small" color="warning" variant="outlined" />}
         </Stack>
         <Stack component="main" spacing={1.5}>
           {tab === 'home' && <HomeView />}
@@ -124,14 +134,29 @@ function Shell({ store, user, data }: { store: Store; user: User; data: Data }) 
         </Stack>
       </Container>
 
-      <Paper elevation={3} sx={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 'appBar', pb: 'env(safe-area-inset-bottom)' }}>
-        <Box component="nav">
-          <BottomNavigation showLabels value={tab} onChange={(_, v: Tab) => setTab(v)}>
-            {TABS.map(([k, Icon, label]) => (
-              <BottomNavigationAction key={k} value={k} label={label} icon={<Icon />} />
-            ))}
-          </BottomNavigation>
-        </Box>
+      {/* Плаваюча нижня панель з напівпрозорим «склом» */}
+      <Paper component="nav" elevation={0} sx={{
+        position: 'fixed', zIndex: 'appBar',
+        left: 12, right: 12, mx: 'auto', maxWidth: 560,
+        bottom: 'calc(env(safe-area-inset-bottom) + 12px)',
+        borderRadius: 6, overflow: 'hidden',
+        border: 1, borderColor: 'divider',
+        bgcolor: 'rgba(var(--mui-palette-background-paperChannel) / 0.82)',
+        backdropFilter: 'saturate(180%) blur(16px)',
+        boxShadow: '0 10px 30px rgba(20, 16, 60, 0.12)',
+      }}>
+        <BottomNavigation showLabels value={tab} onChange={(_, v: Tab) => setTab(v)} sx={{
+          height: 68, bgcolor: 'transparent',
+          '& .MuiBottomNavigationAction-root': { minWidth: 0, px: 0.5, color: 'text.secondary', gap: 0.25 },
+          '& .MuiBottomNavigationAction-label': { fontSize: 11, fontWeight: 600, '&.Mui-selected': { fontSize: 11 } },
+          '& .MuiSvgIcon-root': { width: 52, height: 30, py: 0.5, borderRadius: 99, transition: 'background-color .2s' },
+          '& .Mui-selected': { color: 'primary.main' },
+          '& .Mui-selected .MuiSvgIcon-root': { bgcolor: tint('primary', 0.14) },
+        }}>
+          {TABS.map(([k, Icon, label]) => (
+            <BottomNavigationAction key={k} value={k} label={label} icon={<Icon />} />
+          ))}
+        </BottomNavigation>
       </Paper>
 
       {modal?.kind === 'shift' && <ShiftModal id={modal.id} />}
